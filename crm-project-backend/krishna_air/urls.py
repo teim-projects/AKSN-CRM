@@ -56,6 +56,8 @@ urlpatterns = [
     path('api/chatbot/', include('chatbot.urls')),
     path('tally/', include('tally.urls')),
     path('api/tally/', include('tally.urls')),
+    path('api/audit-logs/', include('audit_logs.urls')),
+    path('audit-logs/', include('audit_logs.urls')),
 ]  # Reloaded for Tally connector download route
 
 if settings.DEBUG:

@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     'amc',
     'chatbot',
     'tally',
+    'audit_logs',
 ] 
 
 SITE_ID = 1
@@ -82,7 +83,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-     "allauth.account.middleware.AccountMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    'audit_logs.middleware.AuditSecurityMiddleware',
 ]
 
 ROOT_URLCONF = 'krishna_air.urls'

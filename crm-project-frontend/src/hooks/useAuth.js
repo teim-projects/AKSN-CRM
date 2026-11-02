@@ -15,6 +15,7 @@ const SYSTEM_MODULE_KEYS = [
   "templates",
   "tally",
   "billing",
+  "audit_logs",
 ];
 
 function getDefaultPermissionsForRole(roleName) {
@@ -25,7 +26,7 @@ function getDefaultPermissionsForRole(roleName) {
     if (norm === "admin" || norm === "superuser") {
       matrix[key] = { view: true, create: true, edit: true, delete: true };
     } else {
-      const isSystemAdminMod = key === "accounts" || key === "roles";
+      const isSystemAdminMod = key === "accounts" || key === "roles" || key === "audit_logs";
       matrix[key] = { view: !isSystemAdminMod, create: false, edit: false, delete: false };
     }
   });

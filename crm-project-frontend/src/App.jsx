@@ -35,6 +35,7 @@ import TemplatesPage from "./pages/TemplatesPage";
 import TallyIntegrationPage from "./pages/TallyIntegrationPage";
 import BillingDetailsList from "./components/billing/BillingDetailsList";
 import BillingDetailsForm from "./components/billing/BillingDetailsForm";
+import AuditLogsPage from "./pages/AuditLogsPage";
 import { useUserRole } from "./hooks/useAuth";
 
 function ProtectedRoute({ children }) {
@@ -139,6 +140,14 @@ function AppRoutes() {
         element={
           <ModuleProtectedRoute module="roles">
             <RolesPage />
+          </ModuleProtectedRoute>
+        }
+      />
+      <Route
+        path="/audit-logs"
+        element={
+          <ModuleProtectedRoute module="audit_logs">
+            <AuditLogsPage />
           </ModuleProtectedRoute>
         }
       />

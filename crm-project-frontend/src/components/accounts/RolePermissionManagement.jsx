@@ -65,6 +65,11 @@ export const SYSTEM_MODULES = [
     name: "Billing & Bank Master",
     description: "Manage bank accounts, IFSC, UPI IDs, and QR code details",
   },
+  {
+    key: "audit_logs",
+    name: "Audit & Security Logs",
+    description: "Real-time activity audit, direct database change tracking, and security alert telemetry",
+  },
 ];
 
 // Helper to get default permissions for a role name
@@ -76,7 +81,7 @@ const getDefaultPermissionsForRole = (roleName = "") => {
     if (norm === "admin" || norm === "superuser") {
       permissions[mod.key] = { view: true, create: true, edit: true, delete: true };
     } else {
-      const isSystemAdminMod = mod.key === "accounts" || mod.key === "roles";
+      const isSystemAdminMod = mod.key === "accounts" || mod.key === "roles" || mod.key === "audit_logs";
       permissions[mod.key] = {
         view: !isSystemAdminMod,
         create: false,

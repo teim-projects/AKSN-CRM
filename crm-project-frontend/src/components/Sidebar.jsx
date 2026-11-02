@@ -76,6 +76,16 @@ function BillingIcon(props) {
   );
 }
 
+function AuditLogsIcon(props) {
+  return (
+    <svg {...props} viewBox="0 0 24 24" fill="none">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 8v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="12" cy="16" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 const allSidebarItems = [
   { key: "home", label: "Dashboard", icon: HomeIcon, path: "/dashboard", section: "OVERVIEW" },
 
@@ -101,6 +111,7 @@ const allSidebarItems = [
   // ADMINISTRATION (System & Role Management)
   { key: "accounts", label: "Accounts", icon: BuildingIcon, path: "/accounts", section: "ADMINISTRATION" },
   { key: "roles", label: "Role Management", icon: ShieldIcon, path: "/roles", section: "ADMINISTRATION" },
+  { key: "audit_logs", label: "Audit & Security Logs", icon: AuditLogsIcon, path: "/audit-logs", section: "ADMINISTRATION" },
 ];
 
 export default function Sidebar({ children }) {
@@ -206,6 +217,7 @@ export default function Sidebar({ children }) {
       accounts: "accounts",
       roles: "roles",
       billing: "billing",
+      audit_logs: "audit_logs",
     };
 
     return allSidebarItems.filter((item) => {
@@ -217,6 +229,7 @@ export default function Sidebar({ children }) {
   const getPageTitle = () => {
     if (currentPath.startsWith("/categories")) return "Category Master";
     if (currentPath.startsWith("/billing-details")) return "Billing Details Master";
+    if (currentPath.startsWith("/audit-logs")) return "Audit & Security Logs";
     const currentItem = allSidebarItems.find(item => isActive(item.path, currentPath));
     return currentItem ? currentItem.label : "Executive Dashboard";
   };
