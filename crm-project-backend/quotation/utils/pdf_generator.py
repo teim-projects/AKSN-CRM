@@ -305,7 +305,7 @@ def _build_quotation_pdf_context(quotation, version):
         'city': city,
         'state': state,
         'gst_number': gst_number,
-        'subject': quotation.subject or 'Quotation for Products & Services',
+        'subject': quotation.subject or (f"Quotation for {', '.join(dict.fromkeys([it.get('product_name') for it in formatted_items if it.get('product_name')]))}" if any(it.get('product_name') for it in formatted_items) else 'Quotation for Products & Services'),
         'assigned_executive': assigned_executive_str,
         'thank_you_note': raw_thank_you,
         'thank_you_lines': thank_you_lines,

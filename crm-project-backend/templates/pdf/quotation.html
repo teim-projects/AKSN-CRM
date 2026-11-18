@@ -562,7 +562,7 @@
                             <div class="client-details">
                                 {% if address %}{{ address }}<br>{% endif %}
                                 {% if city %}{{ city }}{% endif %}{% if state %}{% if city %}, {% endif %}{{ state }}{% endif %}{% if city or state %}<br>{% endif %}
-                                {% if contact_person %}<strong>Contact:</strong> {{ contact_person }}<br>{% endif %}
+                                {% if contact_person %}<strong>Contact Person:</strong> {{ contact_person }}<br>{% endif %}
                                 {% if mobile_number or email_address %}
                                 {% if mobile_number %}<strong>Phone:</strong> {{ mobile_number }}{% endif %}
                                 {% if email_address %} | <strong>Email:</strong> {{ email_address }}{% endif %}<br>

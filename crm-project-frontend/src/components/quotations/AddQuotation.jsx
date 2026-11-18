@@ -180,6 +180,74 @@ export default function AddQuotation({ id, leadData, onBack }) {
   const [subjectSuggestions, setSubjectSuggestions] = useState([]);
   const [showSubjectDropdown, setShowSubjectDropdown] = useState(false);
 
+  // Derive unique product names string from quotation items (comma-separated)
+  const currentProductsString = useMemo(() => {
+    if (!items || items.length === 0) return "";
+    const names = items
+      .map((it) => (it.product_name || "").trim())
+      .filter(Boolean);
+    return Array.from(new Set(names)).join(", ");
+  }, [items]);
+
+  const prevProductsStrRef = useRef("");
+  const isManualSubjectRef = useRef(false);
+  const isInitialEditMountRef = useRef(Boolean(isEdit));
+
+  // Automatically sync Subject with products as items are added or removed
+  useEffect(() => {
+    if (isInitialEditMountRef.current) {
+      isInitialEditMountRef.current = false;
+      prevProductsStrRef.current = currentProductsString;
+      return;
+    }
+
+    const newProds = currentProductsString;
+    const oldProds = prevProductsStrRef.current;
+    prevProductsStrRef.current = newProds;
+
+    setFormData((prev) => {
+      const curSubject = prev.subject || "";
+      const wasEmpty = !curSubject.trim();
+      const wasPrefixOnly = /^quotation\s+for\s*$/i.test(curSubject);
+      const wasOldProds = oldProds && curSubject.toLowerCase().includes(oldProds.toLowerCase());
+
+      // If user hasn't explicitly overwritten with a completely unrelated subject:
+      if (wasEmpty || wasPrefixOnly || wasOldProds || !isManualSubjectRef.current) {
+        if (newProds) {
+          const matchPrefix = curSubject.match(/^(.*?\bfor)\s+/i);
+          const prefix = matchPrefix ? `${matchPrefix[1]} ` : "Quotation for ";
+          return { ...prev, subject: `${prefix}${newProds}` };
+        } else if (wasOldProds || wasPrefixOnly) {
+          return { ...prev, subject: "Quotation for " };
+        }
+      }
+      return prev;
+    });
+  }, [currentProductsString]);
+
+  const handleSubjectChange = (e) => {
+    const val = e.target.value;
+    const prevVal = formData.subject || "";
+    isManualSubjectRef.current = true;
+
+    // Only auto-complete when typing forward (not deleting/backspacing)
+    if (val.length > prevVal.length) {
+      const match = val.match(/^(.*?\bfor)\s*$/i);
+      if (match && currentProductsString && !val.toLowerCase().includes(currentProductsString.toLowerCase())) {
+        const prefix = match[1].trim();
+        const newVal = `${prefix} ${currentProductsString}`;
+        setFormData((prev) => ({ ...prev, subject: newVal }));
+        fetchSubjectSuggestions(newVal);
+        setShowSubjectDropdown(true);
+        return;
+      }
+    }
+
+    setFormData((prev) => ({ ...prev, subject: val }));
+    fetchSubjectSuggestions(val);
+    setShowSubjectDropdown(true);
+  };
+
   const [thankYouSuggestions, setThankYouSuggestions] = useState([]);
   const [showThankYouDropdown, setShowThankYouDropdown] = useState(false);
 
@@ -187,10 +255,14 @@ export default function AddQuotation({ id, leadData, onBack }) {
     try {
       const res = await api.get(`quotation/subject-suggestions/?search=${encodeURIComponent(searchTerm)}`);
       const list = Array.isArray(res.data) ? res.data.map(item => item.text || item) : [];
-      setSubjectSuggestions(list);
+      const prods = currentProductsString;
+      const defaultOption = prods ? `Quotation for ${prods}` : "Quotation for Products & Services";
+      const combined = [defaultOption, ...list.filter((item) => item !== defaultOption)];
+      setSubjectSuggestions(combined);
     } catch (err) {
       console.error("Error fetching subject suggestions:", err);
-      setSubjectSuggestions([]);
+      const prods = currentProductsString;
+      setSubjectSuggestions(prods ? [`Quotation for ${prods}`] : []);
     }
   };
 
@@ -414,7 +486,7 @@ export default function AddQuotation({ id, leadData, onBack }) {
       city: leadData.city || "",
       address: leadData.address || "",
       industry_type: leadData.industry_type || "",
-      subject: leadData.company_name ? `Quotation for ${leadData.company_name}` : prev.subject,
+      subject: prev.subject,
     }));
 
     // Auto-map lead's interested products into quotation items with full description & pricing
@@ -453,7 +525,7 @@ export default function AddQuotation({ id, leadData, onBack }) {
         city: lead.city || "",
         address: lead.address || "",
         industry_type: lead.industry_type || "",
-        subject: lead.company_name ? `Quotation for ${lead.company_name}` : prev.subject,
+        subject: prev.subject,
       }));
 
       // Automatically populate quotation items with product details from lead
@@ -1428,7 +1500,26 @@ export default function AddQuotation({ id, leadData, onBack }) {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1 md:col-span-2 relative">
-                        <label className="block text-xs font-semibold text-slate-600">Subject *</label>
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-semibold text-slate-600">Subject *</label>
+                          {currentProductsString && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  subject: `Quotation for ${currentProductsString}`,
+                                }));
+                                isManualSubjectRef.current = false;
+                                setShowSubjectDropdown(false);
+                              }}
+                              className="text-[11px] text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer"
+                              title="Click to reset subject to current products"
+                            >
+                              Auto-fill Products
+                            </button>
+                          )}
+                        </div>
                         <input
                           type="text"
                           value={formData.subject}
@@ -1437,16 +1528,31 @@ export default function AddQuotation({ id, leadData, onBack }) {
                             setShowSubjectDropdown(true);
                           }}
                           onBlur={() => setTimeout(() => setShowSubjectDropdown(false), 200)}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setFormData((prev) => ({ ...prev, subject: val }));
-                            fetchSubjectSuggestions(val);
-                            setShowSubjectDropdown(true);
-                          }}
+                          onChange={handleSubjectChange}
                           className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-blue-500 bg-white"
-                          placeholder="Quotation Subject"
+                          placeholder="e.g. Quotation for Product Name"
                           required
                         />
+                        {currentProductsString && (
+                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                            <span className="text-[10px] text-slate-400 font-medium">Auto-generated:</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  subject: `Quotation for ${currentProductsString}`,
+                                }));
+                                isManualSubjectRef.current = false;
+                                setShowSubjectDropdown(false);
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer"
+                              title="Click to apply"
+                            >
+                              Quotation for {currentProductsString}
+                            </button>
+                          </div>
+                        )}
                         {showSubjectDropdown && subjectSuggestions.length > 0 && (
                           <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto divide-y divide-slate-100">
                             {subjectSuggestions.map((item, idx) => (

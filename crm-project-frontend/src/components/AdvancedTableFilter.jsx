@@ -46,9 +46,12 @@ export const getFilterableValue = (item, field) => {
     field === "assign_to" ||
     field === "assigned_to" ||
     field === "assigned_executive" ||
-    field === "executive"
+    field === "executive" ||
+    field === "added_by" ||
+    field === "created_by"
   ) {
     const exec =
+      item.created_by_details ||
       item.support_coordinator_details ||
       item.project_executive_details ||
       item.sales_executive_details ||
@@ -62,6 +65,8 @@ export const getFilterableValue = (item, field) => {
         exec.name,
         exec.username,
         exec.email,
+        item.created_by_name,
+        item.created_by_email,
       ].filter(Boolean);
       return parts.join(" ");
     }

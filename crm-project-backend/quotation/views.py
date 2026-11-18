@@ -154,7 +154,7 @@ class QuotationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Quotation.objects.all().select_related('lead').prefetch_related(
+        qs = Quotation.objects.all().select_related('lead', 'created_by').prefetch_related(
             'versions',
             'versions__items'
         ).order_by('-created_at')

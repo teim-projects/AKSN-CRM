@@ -602,7 +602,7 @@ export default function Quotation() {
     },
     {
       key: "contact",
-      label: "Contact",
+      label: "Contact Person",
       render: (r) => (
         <span
           className="text-slate-700 text-xs block max-w-[130px] truncate mx-auto cursor-default"
@@ -673,6 +673,49 @@ export default function Quotation() {
         return <span className="text-slate-900 font-bold text-xs whitespace-nowrap block" title={amtText}>{amtText}</span>;
       },
       className: "whitespace-nowrap"
+    },
+    {
+      key: "added_by",
+      label: "Added By",
+      render: (r) => {
+        const name =
+          r.created_by_name ||
+          r.created_by_details?.full_name ||
+          (r.created_by_details
+            ? `${r.created_by_details.first_name || ""} ${r.created_by_details.last_name || ""}`.trim()
+            : "") ||
+          (typeof r.created_by === "object" && r.created_by
+            ? r.created_by.first_name || r.created_by.username
+            : "");
+        const email =
+          r.created_by_email ||
+          r.created_by_details?.email ||
+          (typeof r.created_by === "object" && r.created_by ? r.created_by.email : "");
+        const tooltip = name && email ? `${name} (${email})` : name || email || "-";
+
+        if (!name && !email) {
+          return <span className="text-slate-400 text-xs block text-center">-</span>;
+        }
+
+        return (
+          <div
+            className="flex flex-col items-center justify-center text-center cursor-default max-w-[140px] mx-auto leading-tight"
+            title={tooltip}
+          >
+            {name ? (
+              <span className="text-slate-900 font-semibold text-xs truncate max-w-full block">
+                {name}
+              </span>
+            ) : null}
+            {email ? (
+              <span className="text-slate-500 text-[10px] truncate max-w-full block">
+                {email}
+              </span>
+            ) : null}
+          </div>
+        );
+      },
+      className: "min-w-[110px] max-w-[150px]"
     },
     {
       key: "date",
@@ -1000,6 +1043,8 @@ export default function Quotation() {
         "Subtotal (₹)": subtotal,
         "Total GST (₹)": gst,
         "Grand Total (₹)": grandTotal,
+        "Added By": r.created_by_name || r.created_by_details?.full_name || (r.created_by_details ? `${r.created_by_details.first_name || ""} ${r.created_by_details.last_name || ""}`.trim() : "") || "-",
+        "Added By Email": r.created_by_email || r.created_by_details?.email || "-",
         "State": r.state || "-",
         "City": r.city || "-",
         "GST Type": r.gst_type || "-",

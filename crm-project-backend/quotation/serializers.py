@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.db import transaction
 from decimal import Decimal
+from api.serializers import CustomUserDetailsSerializer
 
 from .models import (
     Quotation,
@@ -176,6 +177,9 @@ class QuotationSerializer(serializers.ModelSerializer):
     )
     billing_detail_info = BillingDetailSerializer(source="billing_detail", read_only=True)
     versions = QuotationVersionSerializer(many=True, read_only=True)
+    created_by_details = CustomUserDetailsSerializer(source="created_by", read_only=True)
+    created_by_name = serializers.SerializerMethodField()
+    created_by_email = serializers.SerializerMethodField()
     quotation_for = serializers.ChoiceField(
         choices=Quotation.QUOTATION_FOR_CHOICES,
         required=True,
@@ -189,6 +193,17 @@ class QuotationSerializer(serializers.ModelSerializer):
         model = Quotation
         fields = "__all__"
         read_only_fields = ("quotation_no", "created_by", "created_at", "updated_at")
+
+    def get_created_by_name(self, obj):
+        if obj.created_by:
+            name = f"{getattr(obj.created_by, 'first_name', '') or ''} {getattr(obj.created_by, 'last_name', '') or ''}".strip()
+            return name if name else (getattr(obj.created_by, 'email', '') or str(obj.created_by))
+        return None
+
+    def get_created_by_email(self, obj):
+        if obj.created_by:
+            return getattr(obj.created_by, 'email', '') or None
+        return None
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -294,6 +309,12 @@ class QuotationSerializer(serializers.ModelSerializer):
         # ✅ Remove created_by from validated_data if it exists
         user = validated_data.pop('created_by', None) or (request.user if request else None)
 
+        # ✅ Auto-fallback subject with product names if not specified
+        if not validated_data.get('subject') and not instance.subject:
+            prod_names = list(dict.fromkeys([it.get('product_name') for it in items_data if it.get('product_name')]))
+            if prod_names:
+                validated_data['subject'] = f"Quotation for {', '.join(prod_names)}"
+
         # Update quotation fields
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
@@ -324,6 +345,9 @@ class QuotationSerializer(serializers.ModelSerializer):
 # Serializer for creating with items
 class QuotationCreateSerializer(serializers.ModelSerializer):
     items = QuotationItemSerializer(many=True, write_only=True)
+    created_by_details = CustomUserDetailsSerializer(source="created_by", read_only=True)
+    created_by_name = serializers.SerializerMethodField()
+    created_by_email = serializers.SerializerMethodField()
     quotation_for = serializers.ChoiceField(
         choices=Quotation.QUOTATION_FOR_CHOICES,
         required=True,
@@ -337,6 +361,17 @@ class QuotationCreateSerializer(serializers.ModelSerializer):
         model = Quotation
         fields = "__all__"
         read_only_fields = ("quotation_no", "created_by", "created_at", "updated_at")
+
+    def get_created_by_name(self, obj):
+        if obj.created_by:
+            name = f"{getattr(obj.created_by, 'first_name', '') or ''} {getattr(obj.created_by, 'last_name', '') or ''}".strip()
+            return name if name else (getattr(obj.created_by, 'email', '') or str(obj.created_by))
+        return None
+
+    def get_created_by_email(self, obj):
+        if obj.created_by:
+            return getattr(obj.created_by, 'email', '') or None
+        return None
 
     def create(self, validated_data):
         request = self.context.get("request")
@@ -354,6 +389,12 @@ class QuotationCreateSerializer(serializers.ModelSerializer):
                 validated_data['mobile_number'] = lead_obj.mobile_number
             if not validated_data.get('contact_person') and getattr(lead_obj, 'contact_person', None):
                 validated_data['contact_person'] = lead_obj.contact_person
+
+        # ✅ Auto-fallback subject with product names if not specified
+        if not validated_data.get('subject'):
+            prod_names = list(dict.fromkeys([it.get('product_name') for it in items_data if it.get('product_name')]))
+            if prod_names:
+                validated_data['subject'] = f"Quotation for {', '.join(prod_names)}"
 
         user = validated_data.pop('created_by', None) or (request.user if request else None)
 
@@ -385,6 +426,12 @@ class QuotationCreateSerializer(serializers.ModelSerializer):
 
         # ✅ Remove created_by from validated_data if it exists
         user = validated_data.pop('created_by', None) or (request.user if request else None)
+
+        # ✅ Auto-fallback subject with product names if not specified
+        if not validated_data.get('subject') and not instance.subject:
+            prod_names = list(dict.fromkeys([it.get('product_name') for it in items_data if it.get('product_name')]))
+            if prod_names:
+                validated_data['subject'] = f"Quotation for {', '.join(prod_names)}"
 
         # Update quotation fields
         for attr, value in validated_data.items():
