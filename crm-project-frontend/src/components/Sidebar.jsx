@@ -8,175 +8,419 @@ import {
   faSearch,
   faSignOutAlt,
   faTimes,
-  faArrowLeft
+  faArrowLeft,
 } from "@fortawesome/free-solid-svg-icons";
 import { useUserRole } from "../hooks/useAuth";
 import NotificationDrawer from "./NotificationDrawer";
 import ChatbotAssistant from "./chatbot/ChatbotAssistant";
 import { Sparkles } from "lucide-react";
 
-// ✅ NEW: Terms & Conditions Icon
+// Terms & Conditions Icon
 function TermsIcon(props) {
-  return <svg {...props} viewBox="0 0 24 24" fill="none">
-    <path d="M4 4h16v16H4V4z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8 8h8M8 12h6M8 16h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>;
+  return (
+    <svg {...props} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M4 4h16v16H4V4z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 8h8M8 12h6M8 16h4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
-// ✅ NEW: Role Management Shield Icon
+// Role Management Shield Icon
 function ShieldIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-// ✅ NEW: Project Icon
+// Project Icon
 function ProjectIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
-      <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-// ✅ NEW: AMC Icon
+// AMC Icon
 function AmcIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M9 12l2 2 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 12l2 2 4-4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-// ✅ NEW: Message Templates Icon
+// Message Templates Icon
 function TemplateIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
-      <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
+// Tally Icon
 function TallyIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
-      <path d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 7h6m-6 4h6m-6 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
+// Billing Icon
 function BillingIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
-      <path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 3l9 7H3l9-7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 3l9 7H3l9-7z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 const allSidebarItems = [
-  { key: "home", label: "Dashboard", icon: HomeIcon, path: "/dashboard", section: "OVERVIEW" },
+  {
+    key: "home",
+    label: "Dashboard",
+    icon: HomeIcon,
+    path: "/dashboard",
+    section: "OVERVIEW",
+  },
 
-  // SALES (Pre-Sales & Deal Pipeline)
-  { key: "leads", label: "Lead Management", icon: TargetIcon, path: "/leads", section: "SALES" },
-  { key: "followups", label: "Follow-up Management", icon: FollowUpIcon, path: "/follow-up", section: "SALES" },
-  { key: "quotes", label: "Quotations", icon: QuoteIcon, path: "/quotation", section: "SALES" },
+  // SALES
+  {
+    key: "leads",
+    label: "Lead Management",
+    icon: TargetIcon,
+    path: "/leads",
+    section: "SALES",
+  },
+  {
+    key: "followups",
+    label: "Follow-up Management",
+    icon: FollowUpIcon,
+    path: "/follow-up",
+    section: "SALES",
+  },
+  {
+    key: "quotes",
+    label: "Quotations",
+    icon: QuoteIcon,
+    path: "/quotation",
+    section: "SALES",
+  },
 
-  // OPERATIONS (Post-Sales Delivery & Service)
-  { key: "contacts", label: "Customers", icon: UserIcon, path: "/customer", section: "OPERATIONS" },
-  { key: "projects", label: "Project Management", icon: ProjectIcon, path: "/projects", section: "OPERATIONS" },
-  { key: "amc", label: "AMC Contracts", icon: AmcIcon, path: "/amc", section: "OPERATIONS" },
+  {
+    key: "salesIntelligence",
+    label: "Sales Intelligence",
+    icon: TargetIcon,
+    path: "/sales-intelligence",
+    section: "SALES",
+  },
+  // OPERATIONS
+  {
+    key: "contacts",
+    label: "Customers",
+    icon: UserIcon,
+    path: "/customer",
+    section: "OPERATIONS",
+  },
+  {
+    key: "projects",
+    label: "Project Management",
+    icon: ProjectIcon,
+    path: "/projects",
+    section: "OPERATIONS",
+  },
+  {
+    key: "amc",
+    label: "AMC Contracts",
+    icon: AmcIcon,
+    path: "/amc",
+    section: "OPERATIONS",
+  },
 
-  // MASTER DATA (Catalog & Master Configurations)
-  { key: "products", label: "Product Master", icon: BoxIcon, path: "/products", section: "MASTER DATA" },
-  { key: "terms", label: "Terms & Conditions", icon: TermsIcon, path: "/terms", section: "MASTER DATA" },
-  { key: "templates", label: "Message Templates", icon: TemplateIcon, path: "/templates", section: "MASTER DATA" },
-  { key: "billing", label: "Billing Details", icon: BillingIcon, path: "/billing-details", section: "MASTER DATA" },
+  // MASTER DATA
+  {
+    key: "products",
+    label: "Product Master",
+    icon: BoxIcon,
+    path: "/products",
+    section: "MASTER DATA",
+  },
+  {
+    key: "terms",
+    label: "Terms & Conditions",
+    icon: TermsIcon,
+    path: "/terms",
+    section: "MASTER DATA",
+  },
+  {
+    key: "templates",
+    label: "Message Templates",
+    icon: TemplateIcon,
+    path: "/templates",
+    section: "MASTER DATA",
+  },
+  {
+    key: "billing",
+    label: "Billing Details",
+    icon: BillingIcon,
+    path: "/billing-details",
+    section: "MASTER DATA",
+  },
 
-  // INTEGRATIONS (External Systems & Accounting)
-  { key: "tally", label: "Tally Integration", icon: TallyIcon, path: "/tally", section: "INTEGRATIONS" },
+  // INTEGRATIONS
+  {
+    key: "tally",
+    label: "Tally Integration",
+    icon: TallyIcon,
+    path: "/tally",
+    section: "INTEGRATIONS",
+  },
 
-  // ADMINISTRATION (System & Role Management)
-  { key: "accounts", label: "Accounts", icon: BuildingIcon, path: "/accounts", section: "ADMINISTRATION" },
-  { key: "roles", label: "Role Management", icon: ShieldIcon, path: "/roles", section: "ADMINISTRATION" },
+  // ADMINISTRATION
+  {
+    key: "accounts",
+    label: "Accounts",
+    icon: BuildingIcon,
+    path: "/accounts",
+    section: "ADMINISTRATION",
+  },
+  {
+    key: "roles",
+    label: "Role Management",
+    icon: ShieldIcon,
+    path: "/roles",
+    section: "ADMINISTRATION",
+  },
 ];
 
 export default function Sidebar({ children }) {
-  const [isOpen, setIsOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
+  const [isOpen, setIsOpen] = useState(
+    () => typeof window !== "undefined" && window.innerWidth >= 1024
+  );
+
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
   const [collapsedSections, setCollapsedSections] = useState({});
+
   const location = useLocation();
   const currentPath = location.pathname;
 
-  const baseApi = import.meta.env.VITE_BASE_API_URL ?? "http://127.0.0.1:8000";
-  const { userRole, isLoading: loadingRole, hasPermission } = useUserRole(baseApi);
+  const baseApi =
+    import.meta.env.VITE_BASE_API_URL ?? "http://127.0.0.1:8000";
+
+  const {
+    userRole,
+    isLoading: loadingRole,
+    hasPermission,
+  } = useUserRole(baseApi);
 
   // Auto-close sidebar on mobile when navigating
   useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth < 1024
+    ) {
       setIsOpen(false);
     }
   }, [currentPath]);
 
-  // Handle window resize gracefully
+  // Handle window resize
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
         setIsOpen(true);
       }
     };
+
     window.addEventListener("resize", handleResize);
+
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   // Real-time unread notification counter sync
   const updateNotifCount = useCallback(() => {
-    const readIds = new Set(JSON.parse(localStorage.getItem("crm_notif_read_ids") || "[]"));
-    const deletedIds = new Set(JSON.parse(localStorage.getItem("crm_notif_deleted_ids") || "[]"));
-    const customNotifs = JSON.parse(localStorage.getItem("crm_custom_notifs") || "[]");
+    const readIds = new Set(
+      JSON.parse(
+        localStorage.getItem("crm_notif_read_ids") || "[]"
+      )
+    );
 
-    const token = localStorage.getItem("access") || localStorage.getItem("access_token") || "";
-    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const deletedIds = new Set(
+      JSON.parse(
+        localStorage.getItem("crm_notif_deleted_ids") || "[]"
+      )
+    );
+
+    const customNotifs = JSON.parse(
+      localStorage.getItem("crm_custom_notifs") || "[]"
+    );
+
+    const token =
+      localStorage.getItem("access") ||
+      localStorage.getItem("access_token") ||
+      "";
+
+    const headers = token
+      ? { Authorization: `Bearer ${token}` }
+      : {};
 
     fetch(`${baseApi}/lead/lead/?limit=100`, { headers })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
-        const leads = Array.isArray(data) ? data : data.results || [];
-        const today = new Date().toISOString().split("T")[0];
+        const leads = Array.isArray(data)
+          ? data
+          : data.results || [];
+
+        const today = new Date()
+          .toISOString()
+          .split("T")[0];
+
         let count = 0;
 
         leads.forEach((l) => {
-          if (l.followup_date && l.followup_date <= today && !["close_win", "close_loss", "closed"].includes(l.status)) {
-            const id = l.followup_date < today ? `f_overdue_${l.id}_${l.followup_date}` : `f_today_${l.id}_${today}`;
-            if (!deletedIds.has(id) && !readIds.has(id)) count++;
+          if (
+            l.followup_date &&
+            l.followup_date <= today &&
+            ![
+              "close_win",
+              "close_loss",
+              "closed",
+            ].includes(l.status)
+          ) {
+            const id =
+              l.followup_date < today
+                ? `f_overdue_${l.id}_${l.followup_date}`
+                : `f_today_${l.id}_${today}`;
+
+            if (
+              !deletedIds.has(id) &&
+              !readIds.has(id)
+            ) {
+              count++;
+            }
           }
+
           const leadId = `lead_new_${l.id}`;
-          if (!deletedIds.has(leadId) && !readIds.has(leadId)) count++;
+
+          if (
+            !deletedIds.has(leadId) &&
+            !readIds.has(leadId)
+          ) {
+            count++;
+          }
         });
 
         customNotifs.forEach((cn) => {
-          if (!deletedIds.has(cn.id) && !readIds.has(cn.id)) count++;
+          if (
+            !deletedIds.has(cn.id) &&
+            !readIds.has(cn.id)
+          ) {
+            count++;
+          }
         });
 
         setUnreadNotifCount(count);
       })
       .catch(() => {
-        const unreadCustom = customNotifs.filter((cn) => !readIds.has(cn.id) && !deletedIds.has(cn.id)).length;
+        const unreadCustom = customNotifs.filter(
+          (cn) =>
+            !readIds.has(cn.id) &&
+            !deletedIds.has(cn.id)
+        ).length;
+
         setUnreadNotifCount(unreadCustom);
       });
   }, [baseApi]);
 
   useEffect(() => {
     updateNotifCount();
-    window.addEventListener("crm_notification_updated", updateNotifCount);
-    window.addEventListener("storage", updateNotifCount);
+
+    window.addEventListener(
+      "crm_notification_updated",
+      updateNotifCount
+    );
+
+    window.addEventListener(
+      "storage",
+      updateNotifCount
+    );
+
     return () => {
-      window.removeEventListener("crm_notification_updated", updateNotifCount);
-      window.removeEventListener("storage", updateNotifCount);
+      window.removeEventListener(
+        "crm_notification_updated",
+        updateNotifCount
+      );
+
+      window.removeEventListener(
+        "storage",
+        updateNotifCount
+      );
     };
   }, [updateNotifCount]);
 
@@ -195,6 +439,7 @@ export default function Sidebar({ children }) {
       leads: "leads",
       followups: "followups",
       quotes: "quotations",
+      salesIntelligence: "leads",
       products: "products",
       categories: "products",
       contacts: "customers",
@@ -209,24 +454,44 @@ export default function Sidebar({ children }) {
     };
 
     return allSidebarItems.filter((item) => {
-      const moduleKey = keyToModuleMap[item.key] || item.key;
+const moduleKey =
+        keyToModuleMap[item.key] || item.key;
+
       return hasPermission(moduleKey, "view");
     });
   }, [loadingRole, hasPermission]);
 
   const getPageTitle = () => {
-    if (currentPath.startsWith("/categories")) return "Category Master";
-    if (currentPath.startsWith("/billing-details")) return "Billing Details Master";
-    const currentItem = allSidebarItems.find(item => isActive(item.path, currentPath));
-    return currentItem ? currentItem.label : "Executive Dashboard";
+    if (currentPath.startsWith("/categories")) {
+      return "Category Master";
+    }
+
+    if (currentPath.startsWith("/billing-details")) {
+      return "Billing Details Master";
+    }
+
+    const currentItem = allSidebarItems.find(
+      (item) => isActive(item.path, currentPath)
+    );
+
+    return currentItem
+      ? currentItem.label
+      : "Executive Dashboard";
   };
 
-  const sections = ["OVERVIEW", "SALES", "OPERATIONS", "MASTER DATA", "INTEGRATIONS", "ADMINISTRATION"];
+  const sections = [
+    "OVERVIEW",
+    "SALES",
+    "OPERATIONS",
+    "MASTER DATA",
+    "INTEGRATIONS",
+    "ADMINISTRATION",
+  ];
 
   return (
     <div className="h-screen h-[100dvh] bg-[#12192c] flex flex-row font-sans antialiased relative w-full overflow-hidden">
 
-      {/* MOBILE BACKDROP OVERLAY */}
+      {/* MOBILE BACKDROP */}
       {isOpen && (
         <div
           className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
@@ -234,7 +499,7 @@ export default function Sidebar({ children }) {
         />
       )}
 
-      {/* SIDEBAR CONTAINER */}
+      {/* SIDEBAR */}
       <aside
         className={`bg-[#12192c] text-slate-300 h-full flex flex-col flex-shrink-0 transition-all duration-300 ease-in-out fixed lg:relative inset-y-0 left-0 z-50 ${
           isOpen
@@ -248,32 +513,46 @@ export default function Sidebar({ children }) {
             className="w-9 h-9 rounded-xl bg-blue-600 flex flex-col items-center justify-center gap-1 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-colors cursor-pointer"
             title="Close Sidebar"
           >
-            <span className="block w-4 h-0.5 bg-white rounded-full"></span>
-            <span className="block w-4 h-0.5 bg-white rounded-full"></span>
-            <span className="block w-4 h-0.5 bg-white rounded-full"></span>
+            <span className="block w-4 h-0.5 bg-white rounded-full" />
+            <span className="block w-4 h-0.5 bg-white rounded-full" />
+            <span className="block w-4 h-0.5 bg-white rounded-full" />
           </button>
 
-          <Link to="/dashboard" className="text-base font-bold text-white tracking-wide">
+          <Link
+            to="/dashboard"
+            className="text-base font-bold text-white tracking-wide"
+          >
             AKSN CRM
           </Link>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto min-w-[256px]">
-          {sections.map(section => {
-            const sectionItems = filteredItems.filter(item => item.section === section);
-            if (sectionItems.length === 0) return null;
-            const isCollapsed = Boolean(collapsedSections[section]);
+          {sections.map((section) => {
+            const sectionItems = filteredItems.filter(
+              (item) => item.section === section
+            );
+
+            if (sectionItems.length === 0) {
+              return null;
+            }
+
+            const isCollapsed =
+              Boolean(collapsedSections[section]);
 
             return (
-              <div key={section} className="space-y-1">
+              <div
+                key={section}
+                className="space-y-1"
+              >
                 <button
                   type="button"
                   onClick={() => toggleSection(section)}
                   className="w-full flex items-center justify-between px-3 py-1 text-[10px] font-bold tracking-wider text-slate-500 hover:text-slate-300 uppercase transition-colors cursor-pointer"
                 >
                   <span>{section}</span>
+
                   <span className="text-[9px] text-slate-600">
-                    {isCollapsed ? "►" : "▼"}
+                    {isCollapsed ? "â–º" : "â–¼"}
                   </span>
                 </button>
 
@@ -283,9 +562,16 @@ export default function Sidebar({ children }) {
                       <SidebarItem
                         key={it.key}
                         item={it}
-                        active={isActive(it.path, currentPath)}
+                        active={isActive(
+                          it.path,
+                          currentPath
+                        )}
                         onNavigate={() => {
-                          if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                          if (
+                            typeof window !==
+                              "undefined" &&
+                            window.innerWidth < 1024
+                          ) {
                             setIsOpen(false);
                           }
                         }}
@@ -304,13 +590,19 @@ export default function Sidebar({ children }) {
 
         {/* NAVBAR */}
         <Navbar
-          onMenuClick={() => setIsOpen((prev) => !prev)}
+          onMenuClick={() =>
+            setIsOpen((prev) => !prev)
+          }
           pageTitle={getPageTitle()}
           isSidebarOpen={isOpen}
-          onNotificationClick={() => setIsNotificationOpen(true)}
+          onNotificationClick={() =>
+            setIsNotificationOpen(true)
+          }
           unreadCount={unreadNotifCount}
           modules={filteredItems}
-          onChatbotClick={() => setIsChatbotOpen((prev) => !prev)}
+          onChatbotClick={() =>
+            setIsChatbotOpen((prev) => !prev)
+          }
           isChatbotOpen={isChatbotOpen}
         />
 
@@ -319,14 +611,16 @@ export default function Sidebar({ children }) {
         </main>
       </div>
 
-      {/* NOTIFICATION DRAWER - SLIDES IN FROM RIGHT */}
+      {/* NOTIFICATION DRAWER */}
       <NotificationDrawer
         isOpen={isNotificationOpen}
-        onClose={() => setIsNotificationOpen(false)}
+        onClose={() =>
+          setIsNotificationOpen(false)
+        }
         onUnreadCountChange={setUnreadNotifCount}
       />
 
-      {/* AI CHATBOT ASSISTANT - DRAGGABLE ANYWHERE */}
+      {/* AI CHATBOT */}
       <ChatbotAssistant
         isOpen={isChatbotOpen}
         onClose={() => setIsChatbotOpen(false)}
@@ -335,52 +629,77 @@ export default function Sidebar({ children }) {
   );
 }
 
-const Navbar = ({ 
-  onMenuClick, 
-  pageTitle, 
-  isSidebarOpen, 
-  onNotificationClick, 
-  unreadCount, 
+const Navbar = ({
+  onMenuClick,
+  pageTitle,
+  isSidebarOpen,
+  onNotificationClick,
+  unreadCount,
   modules = [],
   onChatbotClick,
-  isChatbotOpen
+  isChatbotOpen,
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  const [isAuthenticated, setIsAuthenticated] =
+    useState(false);
+
   const [searchQuery, setSearchQuery] = useState("");
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] =
+    useState(false);
+  const [selectedIndex, setSelectedIndex] =
+    useState(-1);
+  const [isMobileSearchOpen, setIsMobileSearchOpen] =
+    useState(false);
 
   const searchRef = useRef(null);
   const inputRef = useRef(null);
 
   const handleLogout = useCallback(() => {
-    window.dispatchEvent(new Event("authChange"));
+    window.dispatchEvent(
+      new Event("authChange")
+    );
+
     setIsAuthenticated(false);
+
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
+
     navigate("/login", { replace: true });
   }, [navigate]);
 
   const checkAuth = useCallback(async () => {
     const token = localStorage.getItem("access");
-    if (!token) return setIsAuthenticated(false);
+
+    if (!token) {
+      return setIsAuthenticated(false);
+    }
 
     try {
       const res = await fetch(
         `${import.meta.env.VITE_BASE_API_URL}/auth/dj-rest-auth/user/`,
-        { headers: { Authorization: `Bearer ${token}` } }
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
-      res.ok ? setIsAuthenticated(true) : handleLogout();
+
+      res.ok
+        ? setIsAuthenticated(true)
+        : handleLogout();
     } catch {
       handleLogout();
     }
   }, [handleLogout]);
 
   useEffect(() => {
-    const publicPaths = ["/login", "/register"];
+    const publicPaths = [
+      "/login",
+      "/register",
+    ];
+
     if (!publicPaths.includes(location.pathname)) {
       checkAuth();
     } else {
@@ -388,36 +707,64 @@ const Navbar = ({
     }
   }, [location, checkAuth]);
 
-  // Click outside listener for search suggestions dropdown
+  // Click outside listener for search suggestions
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (searchRef.current && !searchRef.current.contains(event.target)) {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target)
+      ) {
         setIsDropdownOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () =>
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
   }, []);
 
   // Filter modules based on search query
   const suggestions = React.useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return modules;
+    const query =
+      searchQuery.trim().toLowerCase();
+
+    if (!query) {
+      return modules;
+    }
+
     return modules.filter(
       (item) =>
-        item.label.toLowerCase().includes(query) ||
-        item.section.toLowerCase().includes(query) ||
-        item.key.toLowerCase().includes(query)
+        item.label
+          .toLowerCase()
+          .includes(query) ||
+        item.section
+          .toLowerCase()
+          .includes(query) ||
+        item.key
+          .toLowerCase()
+          .includes(query)
     );
   }, [searchQuery, modules]);
 
-  // Reset selected index when suggestions change
+  // Reset selected index
   useEffect(() => {
-    setSelectedIndex(suggestions.length > 0 ? 0 : -1);
+    setSelectedIndex(
+      suggestions.length > 0 ? 0 : -1
+    );
   }, [suggestions]);
 
   const handleSelectModule = (item) => {
-    if (!item || !item.path) return;
+    if (!item || !item.path) {
+      return;
+    }
+
     navigate(item.path);
     setSearchQuery("");
     setIsDropdownOpen(false);
@@ -426,24 +773,46 @@ const Navbar = ({
 
   const handleKeyDown = (e) => {
     if (!isDropdownOpen) {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (
+        e.key === "ArrowDown" ||
+        e.key === "ArrowUp"
+      ) {
         setIsDropdownOpen(true);
       }
+
       return;
     }
 
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : 0));
+
+      setSelectedIndex((prev) =>
+        prev < suggestions.length - 1
+          ? prev + 1
+          : 0
+      );
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev > 0 ? prev - 1 : suggestions.length - 1));
+
+      setSelectedIndex((prev) =>
+        prev > 0
+          ? prev - 1
+          : suggestions.length - 1
+      );
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
-        handleSelectModule(suggestions[selectedIndex]);
+
+      if (
+        selectedIndex >= 0 &&
+        selectedIndex < suggestions.length
+      ) {
+        handleSelectModule(
+          suggestions[selectedIndex]
+        );
       } else if (suggestions.length > 0) {
-        handleSelectModule(suggestions[0]);
+        handleSelectModule(
+          suggestions[0]
+        );
       }
     } else if (e.key === "Escape") {
       setIsDropdownOpen(false);
@@ -461,17 +830,21 @@ const Navbar = ({
 
   return (
     <nav className="bg-white border-b border-gray-100 flex-shrink-0 sticky top-0 z-30 w-full px-4 sm:px-6 py-3 flex items-center justify-between shadow-md shadow-gray-200/40">
+
       <div className="flex items-center gap-2 sm:gap-3">
+
         <button
           onClick={onMenuClick}
           className={`w-9 h-9 rounded-xl bg-blue-600 flex flex-col items-center justify-center gap-1 text-white shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-colors mr-1 cursor-pointer ${
-            isSidebarOpen ? "lg:hidden" : "block"
+            isSidebarOpen
+              ? "lg:hidden"
+              : "block"
           }`}
           title="Toggle Sidebar"
         >
-          <span className="block w-4 h-0.5 bg-white rounded-full"></span>
-          <span className="block w-4 h-0.5 bg-white rounded-full"></span>
-          <span className="block w-4 h-0.5 bg-white rounded-full"></span>
+          <span className="block w-4 h-0.5 bg-white rounded-full" />
+          <span className="block w-4 h-0.5 bg-white rounded-full" />
+          <span className="block w-4 h-0.5 bg-white rounded-full" />
         </button>
 
         <button
@@ -479,14 +852,22 @@ const Navbar = ({
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-600 border border-slate-200/80 text-xs font-semibold transition-all duration-150 shadow-xs cursor-pointer active:scale-95"
           title="Go back to previous page"
         >
-          <FontAwesomeIcon icon={faArrowLeft} className="text-xs text-slate-500" />
-          <span className="hidden sm:inline">Back</span>
+          <FontAwesomeIcon
+            icon={faArrowLeft}
+            className="text-xs text-slate-500"
+          />
+          <span className="hidden sm:inline">
+            Back
+          </span>
         </button>
 
         <div className="flex flex-col">
           <h1 className="text-xs sm:text-sm font-bold text-gray-900 leading-tight">
-            {pageTitle === "Dashboard" ? "Executive Dashboard" : pageTitle}
+            {pageTitle === "Dashboard"
+              ? "Executive Dashboard"
+              : pageTitle}
           </h1>
+
           <span className="text-[10px] sm:text-[11px] text-gray-400 font-medium hidden sm:block">
             Real-time business overview
           </span>
@@ -494,29 +875,36 @@ const Navbar = ({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        {/* DESKTOP SEARCH BAR */}
-        <div ref={searchRef} className="relative hidden md:block">
+
+        {/* DESKTOP SEARCH */}
+        <div
+          ref={searchRef}
+          className="relative hidden md:block"
+        >
           <div className="relative">
             <input
               ref={inputRef}
               type="text"
               placeholder="Search modules..."
               value={searchQuery}
-              onFocus={() => setIsDropdownOpen(true)}
+              onFocus={() =>
+                setIsDropdownOpen(true)
+              }
               onChange={(e) => {
-                setSearchQuery(e.target.value);
+                setSearchQuery(
+                  e.target.value
+                );
                 setIsDropdownOpen(true);
               }}
               onKeyDown={handleKeyDown}
-              className="w-52 lg:w-72 px-3 py-1.5 pl-9 pr-8 rounded-lg border border-gray-200/80 
-                bg-gray-50/50 text-gray-800 text-xs font-medium
-                focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500
-                transition-all duration-200"
+              className="w-52 lg:w-72 px-3 py-1.5 pl-9 pr-8 rounded-lg border border-gray-200/80 bg-gray-50/50 text-gray-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200"
             />
+
             <FontAwesomeIcon
               icon={faSearch}
               className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-[11px]"
             />
+
             {searchQuery && (
               <button
                 type="button"
@@ -527,70 +915,101 @@ const Navbar = ({
                 }}
                 className="absolute right-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
               >
-                <FontAwesomeIcon icon={faTimes} />
+                <FontAwesomeIcon
+                  icon={faTimes}
+                />
               </button>
             )}
           </div>
 
-          {/* SUGGESTIONS DROPDOWN */}
+          {/* SEARCH DROPDOWN */}
           {isDropdownOpen && (
             <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden py-2 animate-in fade-in duration-150">
+
               <div className="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between">
                 <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
-                  {searchQuery.trim() ? "Search Results" : "Quick Module Access"}
+                  {searchQuery.trim()
+                    ? "Search Results"
+                    : "Quick Module Access"}
                 </span>
-                <span className="text-[9px] text-slate-400">Press ↑↓ to navigate</span>
+
+                <span className="text-[9px] text-slate-400">
+                  Press â†‘â†“ to navigate
+                </span>
               </div>
 
               <div className="max-h-64 overflow-y-auto py-1">
                 {suggestions.length > 0 ? (
-                  suggestions.map((item, idx) => {
-                    const isSelected = idx === selectedIndex;
-                    const IconComponent = item.icon;
-                    return (
-                      <div
-                        key={item.key}
-                        onClick={() => handleSelectModule(item)}
-                        onMouseEnter={() => setSelectedIndex(idx)}
-                        className={`px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition-colors ${
-                          isSelected
-                            ? "bg-blue-50/90 text-blue-900 font-semibold border-l-4 border-blue-600 pl-2.5"
-                            : "text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`p-1.5 rounded-lg flex-shrink-0 transition-colors ${
-                              isSelected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {IconComponent && <IconComponent className="w-3.5 h-3.5" />}
-                          </span>
-                          <div className="flex flex-col min-w-0 truncate">
-                            <span className="text-xs font-medium leading-snug truncate">
-                              {item.label}
-                            </span>
-                            <span className="text-[9px] text-slate-400 font-normal">
-                              {item.path}
-                            </span>
-                          </div>
-                        </div>
+                  suggestions.map(
+                    (item, idx) => {
+                      const isSelected =
+                        idx === selectedIndex;
 
-                        <span
-                          className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider flex-shrink-0 ml-2 ${
+                      const IconComponent =
+                        item.icon;
+
+                      return (
+                        <div
+                          key={item.key}
+                          onClick={() =>
+                            handleSelectModule(
+                              item
+                            )
+                          }
+                          onMouseEnter={() =>
+                            setSelectedIndex(
+                              idx
+                            )
+                          }
+                          className={`px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition-colors ${
                             isSelected
-                              ? "bg-blue-200/60 text-blue-800"
-                              : "bg-slate-100 text-slate-500"
+                              ? "bg-blue-50/90 text-blue-900 font-semibold border-l-4 border-blue-600 pl-2.5"
+                              : "text-slate-700 hover:bg-slate-50"
                           }`}
                         >
-                          {item.section}
-                        </span>
-                      </div>
-                    );
-                  })
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`p-1.5 rounded-lg flex-shrink-0 transition-colors ${
+                                isSelected
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-slate-100 text-slate-500"
+                              }`}
+                            >
+                              {IconComponent && (
+                                <IconComponent className="w-3.5 h-3.5" />
+                              )}
+                            </span>
+
+                            <div className="flex flex-col min-w-0 truncate">
+                              <span className="text-xs font-medium leading-snug truncate">
+                                {item.label}
+                              </span>
+
+                              <span className="text-[9px] text-slate-400 font-normal">
+                                {item.path}
+                              </span>
+                            </div>
+                          </div>
+
+                          <span
+                            className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wider flex-shrink-0 ml-2 ${
+                              isSelected
+                                ? "bg-blue-200/60 text-blue-800"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {item.section}
+                          </span>
+                        </div>
+                      );
+                    }
+                  )
                 ) : (
                   <div className="px-4 py-6 text-center text-slate-400 text-xs">
-                    No modules found matching &ldquo;<span className="font-semibold text-slate-600">{searchQuery}</span>&rdquo;
+                    No modules found matching{" "}
+                    <span className="font-semibold text-slate-600">
+                      "{searchQuery}"
+                    </span>
                   </div>
                 )}
               </div>
@@ -598,38 +1017,55 @@ const Navbar = ({
           )}
         </div>
 
-        {/* MOBILE SEARCH TOGGLE BUTTON */}
+        {/* MOBILE SEARCH */}
         <button
-          onClick={() => setIsMobileSearchOpen((prev) => !prev)}
+          onClick={() =>
+            setIsMobileSearchOpen(
+              (prev) => !prev
+            )
+          }
           className="p-1.5 sm:p-2 text-gray-400 hover:text-blue-600 md:hidden transition-colors cursor-pointer"
           title="Search modules"
         >
-          <FontAwesomeIcon icon={faSearch} className="text-sm sm:text-base" />
+          <FontAwesomeIcon
+            icon={faSearch}
+            className="text-sm sm:text-base"
+          />
         </button>
 
-        {/* MOBILE SEARCH DROPDOWN OVERLAY */}
         {isMobileSearchOpen && (
           <div className="absolute top-full left-0 right-0 bg-white border-b border-slate-200 p-3 shadow-xl md:hidden z-50">
+
             <div className="relative">
               <input
                 type="text"
                 placeholder="Search modules..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) =>
+                  setSearchQuery(
+                    e.target.value
+                  )
+                }
                 autoFocus
                 className="w-full px-3 py-2 pl-9 pr-8 rounded-lg border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+
               <FontAwesomeIcon
                 icon={faSearch}
                 className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs"
               />
+
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
+                  onClick={() =>
+                    setSearchQuery("")
+                  }
                   className="absolute right-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-xs"
                 >
-                  <FontAwesomeIcon icon={faTimes} />
+                  <FontAwesomeIcon
+                    icon={faTimes}
+                  />
                 </button>
               )}
             </div>
@@ -637,17 +1073,29 @@ const Navbar = ({
             <div className="mt-2 max-h-56 overflow-y-auto space-y-1 py-1">
               {suggestions.length > 0 ? (
                 suggestions.map((item) => {
-                  const IconComponent = item.icon;
+                  const IconComponent =
+                    item.icon;
+
                   return (
                     <div
                       key={item.key}
-                      onClick={() => handleSelectModule(item)}
+                      onClick={() =>
+                        handleSelectModule(
+                          item
+                        )
+                      }
                       className="p-2.5 rounded-lg bg-slate-50 flex items-center justify-between text-xs text-slate-700 hover:bg-blue-50 active:bg-blue-100 cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5">
-                        {IconComponent && <IconComponent className="w-4 h-4 text-blue-600" />}
-                        <span className="font-semibold">{item.label}</span>
+                        {IconComponent && (
+                          <IconComponent className="w-4 h-4 text-blue-600" />
+                        )}
+
+                        <span className="font-semibold">
+                          {item.label}
+                        </span>
                       </div>
+
                       <span className="text-[9px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold uppercase">
                         {item.section}
                       </span>
@@ -656,14 +1104,15 @@ const Navbar = ({
                 })
               ) : (
                 <div className="px-3 py-4 text-center text-slate-400 text-xs">
-                  No modules found matching &ldquo;{searchQuery}&rdquo;
+                  No modules found matching "
+                  {searchQuery}"
                 </div>
               )}
             </div>
           </div>
         )}
 
-        {/* AI CHATBOT BUTTON (Beside notification bell) */}
+        {/* AI CHATBOT */}
         <button
           onClick={onChatbotClick}
           className={`p-1.5 sm:p-2 rounded-xl relative transition-all cursor-pointer flex items-center justify-center ${
@@ -674,25 +1123,35 @@ const Navbar = ({
           title="AKSN AI Assistant (Ask any Lead or CRM doubt)"
         >
           <Sparkles className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-indigo-500 hover:text-blue-600 transition-transform hover:scale-110" />
+
           <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full animate-pulse border border-white" />
         </button>
 
+        {/* NOTIFICATIONS */}
         <button
           onClick={onNotificationClick}
           className="p-1.5 sm:p-2 text-gray-400 hover:text-blue-600 relative transition-colors cursor-pointer"
           title="Notifications"
         >
-          <FontAwesomeIcon icon={faBell} className="text-sm sm:text-base" />
+          <FontAwesomeIcon
+            icon={faBell}
+            className="text-sm sm:text-base"
+          />
+
           {unreadCount > 0 && (
             <>
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-500 rounded-full animate-ping"></span>
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-blue-500 rounded-full animate-ping" />
+
               <span className="absolute -top-0.5 -right-1 px-1 min-w-[15px] h-[15px] bg-blue-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center border border-white shadow-xs">
-                {unreadCount > 9 ? "9+" : unreadCount}
+                {unreadCount > 9
+                  ? "9+"
+                  : unreadCount}
               </span>
             </>
           )}
         </button>
 
+        {/* PROFILE / LOGOUT */}
         {isAuthenticated ? (
           <div className="flex items-center gap-1 sm:gap-2 border-l border-gray-100 pl-1.5 sm:pl-2">
             <Link
@@ -700,18 +1159,30 @@ const Navbar = ({
               className="p-1.5 sm:p-2 text-gray-400 hover:text-gray-600 transition-colors"
               title="Profile"
             >
-              <FontAwesomeIcon icon={faCircleUser} className="text-base sm:text-lg" />
+              <FontAwesomeIcon
+                icon={faCircleUser}
+                className="text-base sm:text-lg"
+              />
             </Link>
+
             <button
               onClick={handleLogout}
               className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50/50 transition-all duration-150 cursor-pointer"
             >
-              <FontAwesomeIcon icon={faSignOutAlt} />
-              <span className="hidden sm:inline">Logout</span>
+              <FontAwesomeIcon
+                icon={faSignOutAlt}
+              />
+
+              <span className="hidden sm:inline">
+                Logout
+              </span>
             </button>
           </div>
         ) : (
-          <Link to="/login" className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-150 text-xs font-semibold shadow-sm shadow-blue-500/10">
+          <Link
+            to="/login"
+            className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-150 text-xs font-semibold shadow-sm shadow-blue-500/10"
+          >
             Login
           </Link>
         )}
@@ -720,29 +1191,50 @@ const Navbar = ({
   );
 };
 
-const SidebarItem = ({ item, active, onNavigate }) => {
+const SidebarItem = ({
+  item,
+  active,
+  onNavigate,
+}) => {
   return (
     <Link
       to={item.path || "#"}
       onClick={onNavigate}
-      className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 group ${active
-        ? "bg-blue-600 text-white font-medium shadow-md shadow-blue-600/10"
-        : "text-slate-400 hover:bg-white/5 hover:text-white"
-        }`}
+      className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 group ${
+        active
+          ? "bg-blue-600 text-white font-medium shadow-md shadow-blue-600/10"
+          : "text-slate-400 hover:bg-white/5 hover:text-white"
+      }`}
     >
       <div className="flex items-center gap-3">
-        <span className={`flex-shrink-0 transition-colors ${active ? "text-white" : "text-slate-500 group-hover:text-slate-300"
-          }`}>
+        <span
+          className={`flex-shrink-0 transition-colors ${
+            active
+              ? "text-white"
+              : "text-slate-500 group-hover:text-slate-300"
+          }`}
+        >
           <item.icon className="w-[18px] h-[18px]" />
         </span>
+
         <span className="text-xs tracking-wide">
           {item.label}
         </span>
       </div>
 
       {active && (
-        <svg className="w-3 h-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        <svg
+          className="w-3 h-3 text-white/80"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="2.5"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M19 9l-7 7-7-7"
+          />
         </svg>
       )}
     </Link>
@@ -751,23 +1243,217 @@ const SidebarItem = ({ item, active, onNavigate }) => {
 
 function isActive(itemPath, currentPath) {
   if (!itemPath) return false;
-  return currentPath === itemPath || currentPath.startsWith(itemPath + "/");
+
+  return (
+    currentPath === itemPath ||
+    currentPath.startsWith(itemPath + "/")
+  );
 }
 
 // Icon Components
-function HomeIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><path d="M3 11.5L12 4l9 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /><path d="M9 21V12h6v9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
-function TargetIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="2" stroke="currentColor" strokeWidth="2" /><path d="M17 7l4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>; }
-function UserIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="2" /><path d="M5 20a7 7 0 0114 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>; }
-function BuildingIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" strokeWidth="2" /><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>; }
-function BoxIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><path d="M21 16V8a2 2 0 00-1-1.73L13 3.27a2 2 0 00-2 0L4 6.27A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
-function CategoryIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><path d="M7 7h.01M7 3h5a2 2 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V5a2 2 0 012-2h2z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
-function QuoteIcon(props) { return <svg {...props} viewBox="0 0 24 24" fill="none"><path d="M8 7H5a2 2 0 00-2 2v4a2 2 0 002 2h3V7zM19 7h-3a2 2 0 00-2 2v4a2 2 0 002 2h3V7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
+
+function HomeIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path
+        d="M3 11.5L12 4l9 7.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <path
+        d="M9 21V12h6v9"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function TargetIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="7"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+
+      <circle
+        cx="12"
+        cy="12"
+        r="2"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+
+      <path
+        d="M17 7l4-4"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function UserIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <circle
+        cx="12"
+        cy="8"
+        r="4"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+
+      <path
+        d="M5 20a7 7 0 0114 0"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function BuildingIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <rect
+        x="4"
+        y="3"
+        width="16"
+        height="18"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+
+      <path
+        d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function BoxIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path
+        d="M21 16V8a2 2 0 00-1-1.73L13 3.27a2 2 0 00-2 0L4 6.27A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CategoryIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path
+        d="M7 7h.01M7 3h5a2 2 0 011.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V5a2 2 0 012-2h2z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function QuoteIcon(props) {
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path
+        d="M8 7H5a2 2 0 00-2 2v4a2 2 0 002 2h3V7zM19 7h-3a2 2 0 00-2 2v4a2 2 0 002 2h3V7z"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 function FollowUpIcon(props) {
-  return <svg {...props} viewBox="0 0 24 24" fill="none">
-    <path d="M12 8v4l2 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-    <path d="M8 4L6 2M16 4l2-2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M4 8H2M4 16H2M20 8h2M20 16h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-  </svg>;
+  return (
+    <svg
+      {...props}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <path
+        d="M12 8v4l2 2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+
+      <path
+        d="M8 4L6 2M16 4l2-2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      <path
+        d="M4 8H2M4 16H2M20 8h2M20 16h2"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }

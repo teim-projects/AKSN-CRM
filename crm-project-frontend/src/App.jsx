@@ -17,13 +17,14 @@ import Sidebar from "./components/Sidebar";
 import Accounts from "./pages/Accounts";
 import Customer from "./pages/Customer";
 import Lead from "./pages/Lead";
+import SalesIntelligence from "./pages/SalesIntelligence";
 import Quotation from "./pages/Quotation";
 import Project from "./pages/Project";
 import AMC from "./pages/AMC";
 
-import ProductList from './components/products/ProductList';
-import ProductForm from './components/products/ProductForm';
-import CategoryList from './components/products/CategoryList';
+import ProductList from "./components/products/ProductList";
+import ProductForm from "./components/products/ProductForm";
+import CategoryList from "./components/products/CategoryList";
 import FollowUp from "./components/lead/FollowUp";
 import TermsCategoriesList from "./components/terms_conditions/TermsCategoriesList";
 import TermsCategoryForm from "./components/terms_conditions/TermsCategoryForm";
@@ -39,19 +40,24 @@ import { useUserRole } from "./hooks/useAuth";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access");
+
   if (!token) {
     return <Navigate to="/login" replace />;
   }
+
   return children;
 }
 
 function ModuleProtectedRoute({ module, action = "view", children }) {
   const token = localStorage.getItem("access");
+
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
-  const baseApi = import.meta.env.VITE_BASE_API_URL ?? "http://127.0.0.1:8000";
+  const baseApi =
+    import.meta.env.VITE_BASE_API_URL ?? "http://127.0.0.1:8000";
+
   const { isLoading, hasPermission } = useUserRole(baseApi);
 
   if (isLoading) {
@@ -75,11 +81,14 @@ function AppRoutes() {
 
   useEffect(() => {
     const handleAuthChange = () => setAuthTick((t) => t + 1);
+
     window.addEventListener("authChange", handleAuthChange);
+
     return () => window.removeEventListener("authChange", handleAuthChange);
   }, []);
 
   const noNavPaths = ["/login", "/register", "/forgot-password"];
+
   const isLoggedIn = !!localStorage.getItem("access");
 
   const hideLayout =
@@ -91,13 +100,28 @@ function AppRoutes() {
     <Routes>
       <Route
         path="/"
-        element={isLoggedIn ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />}
+        element={
+          isLoggedIn ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
       />
+
       <Route
         path="/login"
-        element={isLoggedIn ? <Navigate to="/dashboard" replace /> : <Login />}
+        element={
+          isLoggedIn ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <Login />
+          )
+        }
       />
+
       <Route path="/register" element={<Register />} />
+
       <Route
         path="/dashboard"
         element={
@@ -106,7 +130,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-      <Route
+<Route
         path="/profile"
         element={
           <ProtectedRoute>
@@ -114,6 +138,7 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/notifications"
         element={
@@ -122,10 +147,16 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
       <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/password-reset-confirm/:uid/:token" element={<ResetPasswordConfirm />} />
+
+      <Route
+        path="/password-reset-confirm/:uid/:token"
+        element={<ResetPasswordConfirm />}
+      />
 
       {/* Dynamic Role-Protected Routes */}
+
       <Route
         path="/accounts"
         element={
@@ -134,6 +165,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/roles"
         element={
@@ -142,6 +174,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/customer"
         element={
@@ -150,6 +183,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/projects"
         element={
@@ -158,6 +192,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/amc"
         element={
@@ -166,6 +201,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/leads"
         element={
@@ -174,6 +210,16 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
+      <Route
+        path="/sales-intelligence"
+        element={
+          <ModuleProtectedRoute module="leads">
+            <SalesIntelligence />
+          </ModuleProtectedRoute>
+        }
+      />
+
       <Route
         path="/quotation"
         element={
@@ -184,6 +230,7 @@ function AppRoutes() {
       />
 
       {/* Product Routes */}
+
       <Route
         path="/products"
         element={
@@ -192,6 +239,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/products/add"
         element={
@@ -200,6 +248,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/products/edit/:id"
         element={
@@ -210,6 +259,7 @@ function AppRoutes() {
       />
 
       {/* Category Routes */}
+
       <Route
         path="/categories"
         element={
@@ -218,6 +268,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/categories/add"
         element={
@@ -226,6 +277,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/categories/edit/:id"
         element={
@@ -236,6 +288,7 @@ function AppRoutes() {
       />
 
       {/* Follow-up Routes */}
+
       <Route
         path="/follow-up"
         element={
@@ -246,6 +299,7 @@ function AppRoutes() {
       />
 
       {/* Terms Routes */}
+
       <Route
         path="/terms"
         element={
@@ -254,6 +308,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/terms/add-category"
         element={
@@ -262,6 +317,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/terms/edit-category/:id"
         element={
@@ -270,6 +326,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/terms/add-term"
         element={
@@ -278,6 +335,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/terms/edit-term/:id"
         element={
@@ -288,6 +346,7 @@ function AppRoutes() {
       />
 
       {/* Message Templates Routes */}
+
       <Route
         path="/templates"
         element={
@@ -298,6 +357,7 @@ function AppRoutes() {
       />
 
       {/* Tally Integration Route */}
+
       <Route
         path="/tally"
         element={
@@ -308,6 +368,7 @@ function AppRoutes() {
       />
 
       {/* Billing Details Master Routes */}
+
       <Route
         path="/billing-details"
         element={
@@ -316,6 +377,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/billing-details/add"
         element={
@@ -324,6 +386,7 @@ function AppRoutes() {
           </ModuleProtectedRoute>
         }
       />
+
       <Route
         path="/billing-details/edit/:id"
         element={
@@ -333,7 +396,12 @@ function AppRoutes() {
         }
       />
 
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      {/* Fallback */}
+
+      <Route
+        path="*"
+        element={<Navigate to="/dashboard" replace />}
+      />
     </Routes>
   );
 
@@ -345,11 +413,7 @@ function AppRoutes() {
     );
   }
 
-  return (
-    <Sidebar>
-      {renderRoutes()}
-    </Sidebar>
-  );
+  return <Sidebar>{renderRoutes()}</Sidebar>;
 }
 
 export default function App() {
