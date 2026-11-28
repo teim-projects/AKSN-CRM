@@ -9,7 +9,8 @@
     <style>
         @page {
             size: A4 portrait;
-            margin-top: 188px; /* Content on page 2 and subsequent pages starts 1cm (38px) lower */
+            margin-top: 188px;
+            /* Content on page 2 and subsequent pages starts 1cm (38px) lower */
             margin-bottom: 65px;
             margin-left: 0;
             margin-right: 0;
@@ -88,11 +89,12 @@
         }
 
         .company-name {
-            font-size: 19px;
-            font-weight: 700;
+            font-size: 25px;
+            font-weight: 800;
             color: #0f172a;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.4px;
             margin-bottom: 4px;
+            line-height: 1.15;
         }
 
         .company-address {
@@ -364,6 +366,35 @@
             display: table;
         }
 
+        /* TERMS & CONDITIONS AND BANK DETAILS SIDE-BY-SIDE SECTION */
+        .terms-bank-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .terms-bank-table td {
+            vertical-align: top;
+        }
+
+        .terms-bank-table .terms-section {
+            clear: none;
+            margin-top: 0;
+            margin-bottom: 0;
+            width: 100%;
+        }
+
+        .terms-bank-table .billing-section {
+            clear: none;
+            margin-top: 0;
+            margin-bottom: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
         /* TERMS & CONDITIONS SECTION (STARTS BELOW TOTALS, USES FULL 100% PAGE WIDTH) */
         .terms-section {
             clear: both;
@@ -485,7 +516,9 @@
                     <td style="width: 50%;">
                         <div class="logo-container">
                             {% if logo_base64 %}
-                            <img src="{{ logo_base64 }}" style="max-height: 70px; max-width: 250px; object-fit: contain; display: block;" alt="AKSN Logo" />
+                            <img src="{{ logo_base64 }}"
+                                style="max-height: 70px; max-width: 250px; object-fit: contain; display: block;"
+                                alt="AKSN Logo" />
                             {% else %}
                             <table style="border-collapse: collapse;">
                                 <tr>
@@ -496,7 +529,8 @@
                                         </svg>
                                     </td>
                                     <td style="vertical-align: middle;">
-                                        <div style="font-size: 20px; font-weight: 900; color: #1e3a8a; line-height: 1; letter-spacing: -0.5px;">
+                                        <div
+                                            style="font-size: 20px; font-weight: 900; color: #1e3a8a; line-height: 1; letter-spacing: -0.5px;">
                                             AKSN <span style="color: #38bdf8; font-weight: 700;">INFOTECH</span>
                                         </div>
                                     </td>
@@ -504,7 +538,8 @@
                             </table>
                             {% endif %}
                         </div>
-                        <div class="company-tagline">Transforming Businesses with technology for Smarter, Simpler and Sustainable Growth</div>
+                        <div class="company-tagline">Transforming Businesses with technology for Smarter, Simpler and
+                            Sustainable Growth</div>
                     </td>
                     <td class="company-right" style="width: 50%;">
                         <div class="company-name">AKSN Infotech</div>
@@ -540,7 +575,8 @@
         </svg>
         <div class="footer-body">
             <div class="footer-contact">
-                Phone: 020-2449 9991 &nbsp;|&nbsp; Email: info@aksninfotech.com &nbsp;|&nbsp; <a href="https://www.aksninfotech.com/" target="_blank">www.aksninfotech.com</a>
+                Phone: 020-2449 9991 &nbsp;|&nbsp; Email: info@aksninfotech.com &nbsp;|&nbsp; <a
+                    href="https://www.aksninfotech.com/" target="_blank">www.aksninfotech.com</a>
             </div>
             <div class="footer-timing">
                 Office Time: 10:00AM to 7:00 PM &nbsp;|&nbsp; Working Days: Monday to Saturday
@@ -576,8 +612,10 @@
                     <td style="width: 47%; vertical-align: top; text-align: right;">
                         <div class="quotation-title">Quotation # {{ quotation_no }}</div>
                         <div class="meta-details-list">
-                            <div class="meta-line"><span class="meta-label-inline">Quotation Date:</span> <span class="meta-value-inline">{{ quotation_date|date:"d/m/Y" }}</span></div>
-                            <div class="meta-line"><span class="meta-label-inline">Salesperson:</span> <span class="meta-value-inline">{{ assigned_executive }}</span></div>
+                            <div class="meta-line"><span class="meta-label-inline">Quotation Date:</span> <span
+                                    class="meta-value-inline">{{ quotation_date|date:"d/m/Y" }}</span></div>
+                            <div class="meta-line"><span class="meta-label-inline">Salesperson:</span> <span
+                                    class="meta-value-inline">{{ assigned_executive }}</span></div>
                         </div>
                     </td>
                 </tr>
@@ -650,7 +688,8 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="{% if has_extra_discount %}7{% else %}6{% endif %}" class="text-center" style="color: #64748b; padding: 16px;">No quotation items found.</td>
+                            <td colspan="{% if has_extra_discount %}7{% else %}6{% endif %}" class="text-center"
+                                style="color: #64748b; padding: 16px;">No quotation items found.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -658,53 +697,124 @@
             </div>
 
 
-            <!-- TERMS & CONDITIONS SECTION (STARTS BELOW TOTALS, USES FULL 100% PAGE WIDTH) -->
-            {% if terms_list %}
-            <div class="terms-section">
-                <div class="terms-title" style="page-break-after: avoid !important; break-after: avoid !important;">Terms Condition</div>
-                <div class="terms-content">
-                    {% for term in terms_list %}
-                    <div class="term-item" style="page-break-inside: avoid; break-inside: avoid; {% if forloop.first %}page-break-before: avoid !important; break-before: avoid !important;{% endif %}">
-                        {% if term.bullets %}
-                            {% for b in term.bullets %}
-                            <div class="term-bullet-line">&bull; {{ b }}</div>
-                            {% endfor %}
-                        {% elif term.description %}
-                            <div class="term-bullet-line">&bull; {{ term.description }}</div>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- BANK & BILLING DETAILS SECTION -->
-            {% if billing_detail %}
-            <div class="billing-section" style="clear: both; margin-top: 15px; margin-bottom: 15px; width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; background-color: #f8fafc; page-break-inside: avoid !important; break-inside: avoid !important;">
-                <table style="width: 100%; border-collapse: collapse; page-break-inside: avoid !important; break-inside: avoid !important;">
-                    <tr>
-                        <td style="vertical-align: top; font-size: 9.5px; line-height: 1.5; color: #1e293b;">
-                            <div style="font-weight: bold; color: #3b7b99; font-size: 10.5px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">Bank &amp; Payment Details</div>
-                            <div><strong>Bank Name:</strong> {{ billing_detail.bank_name }} {% if billing_detail.branch_name %}({{ billing_detail.branch_name }}){% endif %}</div>
-                            <div><strong>Beneficiary / A/C Name:</strong> {{ billing_detail.account_holder_name }}</div>
-                            <div><strong>Account Number:</strong> {{ billing_detail.account_number }} ({{ billing_detail.account_type }})</div>
-                            <div><strong>IFSC Code:</strong> {{ billing_detail.ifsc_code }}</div>
-                            {% if billing_detail.upi_id %}
-                            <div><strong>UPI ID:</strong> {{ billing_detail.upi_id }}</div>
-                            {% endif %}
-                            {% if billing_detail.notes %}
-                            <div style="font-style: italic; color: #475569; margin-top: 3px;"><strong>Note:</strong> {{ billing_detail.notes }}</div>
-                            {% endif %}
-                        </td>
-                        {% if qr_code_base64 %}
-                        <td style="vertical-align: top; text-align: right; width: 90px;">
-                            <div style="font-size: 8.5px; color: #64748b; margin-bottom: 2px; text-align: center;">Scan to Pay</div>
-                            <img src="{{ qr_code_base64 }}" style="width: 75px; height: 75px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px; background: #fff;" alt="Payment QR" />
-                        </td>
-                        {% endif %}
-                    </tr>
-                </table>
-            </div>
+            <!-- TERMS & CONDITIONS AND BANK DETAILS SECTION (SIDE-BY-SIDE) -->
+            {% if terms_list or billing_detail %}
+            <table class="terms-bank-table">
+                <tr>
+                    {% if terms_list and billing_detail %}
+                    <!-- LEFT COLUMN: TERMS & CONDITIONS (55%) -->
+                    <td style="width: 55%; vertical-align: top; padding-right: 14px;">
+                        <div class="terms-section">
+                            <div class="terms-title" style="page-break-after: avoid !important; break-after: avoid !important;">
+                                Terms Condition</div>
+                            <div class="terms-content">
+                                {% for term in terms_list %}
+                                <div class="term-item"
+                                    style="page-break-inside: avoid; break-inside: avoid; {% if forloop.first %}page-break-before: avoid !important; break-before: avoid !important;{% endif %}">
+                                    {% if term.bullets %}
+                                    {% for b in term.bullets %}
+                                    <div class="term-bullet-line">&bull; {{ b }}</div>
+                                    {% endfor %}
+                                    {% elif term.description %}
+                                    <div class="term-bullet-line">&bull; {{ term.description }}</div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </td>
+                    <!-- RIGHT COLUMN: BANK & PAYMENT DETAILS (45%) -->
+                    <td style="width: 45%; vertical-align: top;">
+                        <div class="billing-section">
+                            <table
+                                style="width: 100%; border-collapse: collapse; page-break-inside: avoid !important; break-inside: avoid !important;">
+                                <tr>
+                                    <td style="vertical-align: top; font-size: 9.5px; line-height: 1.5; color: #1e293b;">
+                                        <div
+                                            style="font-weight: bold; color: #3b7b99; font-size: 10px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                            Bank &amp; Payment Details</div>
+                                        <div><strong>Bank Name:</strong> {{ billing_detail.bank_name }} {% if billing_detail.branch_name %}({{ billing_detail.branch_name }}){% endif %}</div>
+                                        <div><strong>Beneficiary / A/C Name:</strong> {{ billing_detail.account_holder_name }}</div>
+                                        <div><strong>Account Number:</strong> {{ billing_detail.account_number }} ({{ billing_detail.account_type }})</div>
+                                        <div><strong>IFSC Code:</strong> {{ billing_detail.ifsc_code }}</div>
+                                        {% if billing_detail.upi_id %}
+                                        <div><strong>UPI ID:</strong> {{ billing_detail.upi_id }}</div>
+                                        {% endif %}
+                                        {% if billing_detail.notes %}
+                                        <div style="font-style: italic; color: #475569; margin-top: 3px;"><strong>Note:</strong> {{ billing_detail.notes }}</div>
+                                        {% endif %}
+                                    </td>
+                                    {% if qr_code_base64 %}
+                                    <td style="vertical-align: top; text-align: right; width: 85px; padding-left: 6px;">
+                                        <div style="font-size: 8px; color: #64748b; margin-bottom: 2px; text-align: center;">Scan to Pay</div>
+                                        <img src="{{ qr_code_base64 }}"
+                                            style="width: 70px; height: 70px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px; background: #fff;"
+                                            alt="Payment QR" />
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    {% elif terms_list %}
+                    <!-- ONLY TERMS & CONDITIONS (100%) -->
+                    <td style="width: 100%; vertical-align: top;">
+                        <div class="terms-section">
+                            <div class="terms-title" style="page-break-after: avoid !important; break-after: avoid !important;">
+                                Terms Condition</div>
+                            <div class="terms-content">
+                                {% for term in terms_list %}
+                                <div class="term-item"
+                                    style="page-break-inside: avoid; break-inside: avoid; {% if forloop.first %}page-break-before: avoid !important; break-before: avoid !important;{% endif %}">
+                                    {% if term.bullets %}
+                                    {% for b in term.bullets %}
+                                    <div class="term-bullet-line">&bull; {{ b }}</div>
+                                    {% endfor %}
+                                    {% elif term.description %}
+                                    <div class="term-bullet-line">&bull; {{ term.description }}</div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </td>
+                    {% elif billing_detail %}
+                    <!-- ONLY BANK & PAYMENT DETAILS (100%) -->
+                    <td style="width: 100%; vertical-align: top;">
+                        <div class="billing-section">
+                            <table
+                                style="width: 100%; border-collapse: collapse; page-break-inside: avoid !important; break-inside: avoid !important;">
+                                <tr>
+                                    <td style="vertical-align: top; font-size: 9.5px; line-height: 1.5; color: #1e293b;">
+                                        <div
+                                            style="font-weight: bold; color: #3b7b99; font-size: 10.5px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                            Bank &amp; Payment Details</div>
+                                        <div><strong>Bank Name:</strong> {{ billing_detail.bank_name }} {% if billing_detail.branch_name %}({{ billing_detail.branch_name }}){% endif %}</div>
+                                        <div><strong>Beneficiary / A/C Name:</strong> {{ billing_detail.account_holder_name }}</div>
+                                        <div><strong>Account Number:</strong> {{ billing_detail.account_number }} ({{ billing_detail.account_type }})</div>
+                                        <div><strong>IFSC Code:</strong> {{ billing_detail.ifsc_code }}</div>
+                                        {% if billing_detail.upi_id %}
+                                        <div><strong>UPI ID:</strong> {{ billing_detail.upi_id }}</div>
+                                        {% endif %}
+                                        {% if billing_detail.notes %}
+                                        <div style="font-style: italic; color: #475569; margin-top: 3px;"><strong>Note:</strong> {{ billing_detail.notes }}</div>
+                                        {% endif %}
+                                    </td>
+                                    {% if qr_code_base64 %}
+                                    <td style="vertical-align: top; text-align: right; width: 90px;">
+                                        <div style="font-size: 8.5px; color: #64748b; margin-bottom: 2px; text-align: center;">Scan to Pay</div>
+                                        <img src="{{ qr_code_base64 }}"
+                                            style="width: 75px; height: 75px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px; background: #fff;"
+                                            alt="Payment QR" />
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                            </table>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+            </table>
             {% endif %}
 
             <!-- SIGNATURES SECTION -->
@@ -714,10 +824,13 @@
                         <div class="sig-line">Customer Acceptance</div>
                     </td>
                     <td style="text-align: right;">
-                        <div style="font-weight: bold; font-size: 10px; color: #3b7b99; margin-bottom: 2px;">For AKSN Infotech</div>
+                        <div style="font-weight: bold; font-size: 10px; color: #3b7b99; margin-bottom: 2px;">For AKSN
+                            Infotech</div>
                         {% if signature_base64 %}
                         <div style="margin-bottom: 2px;">
-                            <img src="{{ signature_base64 }}" style="max-height: 48px; max-width: 140px; object-fit: contain; display: inline-block;" alt="Authorized Signature" />
+                            <img src="{{ signature_base64 }}"
+                                style="max-height: 48px; max-width: 140px; object-fit: contain; display: inline-block;"
+                                alt="Authorized Signature" />
                         </div>
                         <div class="sig-line" style="margin-top: 0;">Authorized Signatory</div>
                         {% else %}
@@ -731,11 +844,11 @@
             {% if thank_you_note %}
             <div class="thank-you-section">
                 {% if thank_you_lines %}
-                    {% for line in thank_you_lines %}
-                    <div class="thank-you-line">{{ line }}</div>
-                    {% endfor %}
+                {% for line in thank_you_lines %}
+                <div class="thank-you-line">{{ line }}</div>
+                {% endfor %}
                 {% else %}
-                    <div class="thank-you-line">{{ thank_you_note }}</div>
+                <div class="thank-you-line">{{ thank_you_note }}</div>
                 {% endif %}
             </div>
             {% endif %}
