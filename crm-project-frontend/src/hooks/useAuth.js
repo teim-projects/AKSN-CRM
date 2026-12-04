@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 
 const SYSTEM_MODULE_KEYS = [
   "dashboard",
@@ -7,6 +7,7 @@ const SYSTEM_MODULE_KEYS = [
   "quotations",
   "products",
   "customers",
+  "customer_intelligence",
   "projects",
   "amc",
   "terms",

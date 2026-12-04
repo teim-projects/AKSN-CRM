@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -9,6 +9,7 @@ import {
 
 import Login from "./components/Login";
 import Dashboard from "./pages/Dashboard";
+import CustomerIntelligence from "./pages/CustomerIntelligence";
 import Register from "./components/Register";
 import ProfileSection from "./components/ProfileSection";
 import ForgotPassword from "./components/ForgotPassword";
@@ -107,6 +108,13 @@ function AppRoutes() {
         }
       />
       <Route
+        path="/customer-intelligence"
+        element={
+          <ModuleProtectedRoute module="customer_intelligence">
+            <CustomerIntelligence />
+          </ModuleProtectedRoute>
+        }
+      />      <Route
         path="/profile"
         element={
           <ProtectedRoute>

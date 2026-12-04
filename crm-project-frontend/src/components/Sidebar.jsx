@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+﻿import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -15,7 +15,7 @@ import NotificationDrawer from "./NotificationDrawer";
 import ChatbotAssistant from "./chatbot/ChatbotAssistant";
 import { Sparkles } from "lucide-react";
 
-// ✅ NEW: Terms & Conditions Icon
+// âœ… NEW: Terms & Conditions Icon
 function TermsIcon(props) {
   return <svg {...props} viewBox="0 0 24 24" fill="none">
     <path d="M4 4h16v16H4V4z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -23,7 +23,7 @@ function TermsIcon(props) {
   </svg>;
 }
 
-// ✅ NEW: Role Management Shield Icon
+// âœ… NEW: Role Management Shield Icon
 function ShieldIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
@@ -32,7 +32,7 @@ function ShieldIcon(props) {
   );
 }
 
-// ✅ NEW: Project Icon
+// âœ… NEW: Project Icon
 function ProjectIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
@@ -41,7 +41,7 @@ function ProjectIcon(props) {
   );
 }
 
-// ✅ NEW: AMC Icon
+// âœ… NEW: AMC Icon
 function AmcIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
@@ -51,7 +51,7 @@ function AmcIcon(props) {
   );
 }
 
-// ✅ NEW: Message Templates Icon
+// âœ… NEW: Message Templates Icon
 function TemplateIcon(props) {
   return (
     <svg {...props} viewBox="0 0 24 24" fill="none">
@@ -86,6 +86,7 @@ const allSidebarItems = [
 
   // OPERATIONS (Post-Sales Delivery & Service)
   { key: "contacts", label: "Customers", icon: UserIcon, path: "/customer", section: "OPERATIONS" },
+  { key: "customer_intelligence", label: "Customer Intelligence", icon: Sparkles, path: "/customer-intelligence", section: "OPERATIONS" },
   { key: "projects", label: "Project Management", icon: ProjectIcon, path: "/projects", section: "OPERATIONS" },
   { key: "amc", label: "AMC Contracts", icon: AmcIcon, path: "/amc", section: "OPERATIONS" },
 
@@ -198,6 +199,7 @@ export default function Sidebar({ children }) {
       products: "products",
       categories: "products",
       contacts: "customers",
+      customer_intelligence: "customer_intelligence",
       projects: "projects",
       amc: "amc",
       terms: "terms",
@@ -273,7 +275,7 @@ export default function Sidebar({ children }) {
                 >
                   <span>{section}</span>
                   <span className="text-[9px] text-slate-600">
-                    {isCollapsed ? "►" : "▼"}
+                    {isCollapsed ? "â–º" : "â–¼"}
                   </span>
                 </button>
 
@@ -539,7 +541,7 @@ const Navbar = ({
                 <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">
                   {searchQuery.trim() ? "Search Results" : "Quick Module Access"}
                 </span>
-                <span className="text-[9px] text-slate-400">Press ↑↓ to navigate</span>
+                <span className="text-[9px] text-slate-400">Press â†‘â†“ to navigate</span>
               </div>
 
               <div className="max-h-64 overflow-y-auto py-1">
