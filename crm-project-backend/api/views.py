@@ -128,7 +128,7 @@ class StaffViewSet(viewsets.ModelViewSet):
     filterset_fields = ['role']
 
     def get_queryset(self):
-        return CustomUser.objects.filter(is_staff=True)
+        return CustomUser.objects.filter(is_staff=True).select_related('role').order_by('id')
 
     def perform_create(self, serializer):
         serializer.save()

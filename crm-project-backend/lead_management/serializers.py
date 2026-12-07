@@ -11,7 +11,7 @@ from django.db import transaction
 User = get_user_model()
 
 
-def resolve_product_names_list(items):
+def resolve_product_names_list(items, prod_map=None):
     """
     Normalizes a list of products (which might contain IDs, dicts, or strings)
     into a clean list of product name strings. Drops unresolvable raw digits or empty values.
@@ -20,8 +20,6 @@ def resolve_product_names_list(items):
         return []
     if not isinstance(items, list):
         items = [items]
-
-    from product_management.models import Product
 
     ids_to_lookup = set()
     for item in items:
@@ -34,10 +32,12 @@ def resolve_product_names_list(items):
             if isinstance(val, int) or (isinstance(val, str) and str(val).strip().isdigit()):
                 ids_to_lookup.add(int(str(val).strip()))
 
-    prod_map = {}
     if ids_to_lookup:
-        for p in Product.objects.filter(id__in=ids_to_lookup):
-            prod_map[p.id] = p.name
+        if prod_map is None:
+            from api.cache_utils import get_product_name_map
+            prod_map = get_product_name_map()
+    else:
+        prod_map = prod_map or {}
 
     resolved = []
     for item in items:
@@ -113,6 +113,12 @@ class CustomerSerializer(serializers.ModelSerializer):
     has_project = serializers.SerializerMethodField()
 
     def get_has_project(self, obj):
+        annotated = getattr(obj, "has_project_flag", None)
+        if annotated is not None:
+            return bool(annotated)
+        prefetched = getattr(obj, "_prefetched_objects_cache", {})
+        if "projects" in prefetched:
+            return len(prefetched["projects"]) > 0
         return obj.projects.exists()
 
     class Meta:
@@ -136,24 +142,27 @@ class CustomerSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         raw_purchased = instance.product_purchased
         if raw_purchased and isinstance(raw_purchased, list):
-            from product_management.models import Product
+            prod_map = self.context.get("product_name_map")
+            if prod_map is None:
+                from api.cache_utils import get_product_name_map
+                prod_map = get_product_name_map()
             resolved = []
             for item in raw_purchased:
                 if isinstance(item, dict):
                     p_name = item.get("product") or item.get("name") or item.get("product_name") or ""
                     p_str = str(p_name).strip()
                     if p_str.isdigit():
-                        p_obj = Product.objects.filter(id=int(p_str)).first()
-                        if p_obj:
+                        p_resolved = prod_map.get(int(p_str))
+                        if p_resolved:
                             item_copy = dict(item)
-                            item_copy["product"] = p_obj.name
+                            item_copy["product"] = p_resolved
                             resolved.append(item_copy)
                     elif p_str:
                         resolved.append(item)
                 elif isinstance(item, (int, float)) or (isinstance(item, str) and str(item).strip().isdigit()):
-                    p_obj = Product.objects.filter(id=int(str(item).strip())).first()
-                    if p_obj:
-                        resolved.append({"product": p_obj.name, "value": None})
+                    p_resolved = prod_map.get(int(str(item).strip()))
+                    if p_resolved:
+                        resolved.append({"product": p_resolved, "value": None})
                 elif isinstance(item, str) and item.strip() and not item.strip().isdigit():
                     resolved.append({"product": item.strip(), "value": None})
             data['product_purchased'] = resolved
@@ -331,7 +340,10 @@ class LeadFollowUpSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if instance.products_interested is not None:
-            data["products_interested"] = resolve_product_names_list(instance.products_interested)
+            data["products_interested"] = resolve_product_names_list(
+                instance.products_interested,
+                prod_map=self.context.get("product_name_map"),
+            )
         return data
 
 
@@ -349,22 +361,33 @@ class LeadSerializer(serializers.ModelSerializer):
     ready_to_send_quotation = serializers.SerializerMethodField()
 
     def get_ready_to_send_quotation(self, obj):
-        has_ready_followup = obj.followups.filter(ready_to_send_quotation=True).exists()
+        prefetched = getattr(obj, "_prefetched_objects_cache", {})
+        if "followups" in prefetched:
+            has_ready_followup = any(bool(f.ready_to_send_quotation) for f in prefetched["followups"])
+        else:
+            has_ready_followup = obj.followups.filter(ready_to_send_quotation=True).exists()
         if not has_ready_followup:
             return False
 
-        from quotation.models import Quotation
-
-        if obj.quotations.exists():
+        if "quotations" in prefetched:
+            if len(prefetched["quotations"]) > 0:
+                return False
+        elif obj.quotations.exists():
             return False
 
         if obj.mobile_number:
             digits = "".join(filter(str.isdigit, str(obj.mobile_number)))
             if digits:
-                for q in Quotation.objects.exclude(mobile_number__isnull=True).exclude(mobile_number=""):
-                    q_digits = "".join(filter(str.isdigit, str(q.mobile_number)))
-                    if q_digits and (q_digits == digits or (len(digits) >= 10 and len(q_digits) >= 10 and digits[-10:] == q_digits[-10:])):
+                phone_digits_set = self.context.get("quotation_phone_digits")
+                if phone_digits_set is not None:
+                    if digits in phone_digits_set or (len(digits) >= 10 and digits[-10:] in phone_digits_set):
                         return False
+                else:
+                    from quotation.models import Quotation
+                    for q_mob in Quotation.objects.exclude(mobile_number__isnull=True).exclude(mobile_number="").values_list("mobile_number", flat=True):
+                        q_digits = "".join(filter(str.isdigit, str(q_mob)))
+                        if q_digits and (q_digits == digits or (len(digits) >= 10 and len(q_digits) >= 10 and digits[-10:] == q_digits[-10:])):
+                            return False
 
         return True
 
@@ -489,7 +512,10 @@ class LeadSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if instance.product_interested is not None:
-            data["product_interested"] = resolve_product_names_list(instance.product_interested)
+            data["product_interested"] = resolve_product_names_list(
+                instance.product_interested,
+                prod_map=self.context.get("product_name_map"),
+            )
         return data
 
 
@@ -539,5 +565,8 @@ class ProjectSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if instance.product is not None:
-            data["product"] = resolve_product_names_list(instance.product)
+            data["product"] = resolve_product_names_list(
+                instance.product,
+                prod_map=self.context.get("product_name_map"),
+            )
         return data

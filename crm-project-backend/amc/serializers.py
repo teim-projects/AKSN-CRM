@@ -19,14 +19,15 @@ class AMCCycleSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-def _resolve_amc_product_name(val):
+def _resolve_amc_product_name(val, prod_map=None):
     if not val:
         return ""
     val_str = str(val).strip()
     if val_str.isdigit():
-        from product_management.models import Product
-        p_obj = Product.objects.filter(id=int(val_str)).first()
-        return p_obj.name if p_obj else ""
+        if prod_map is None:
+            from api.cache_utils import get_product_name_map
+            prod_map = get_product_name_map()
+        return prod_map.get(int(val_str), "")
     if val_str.lower() in ("product", "null", "undefined", "none"):
         return ""
     return val_str
@@ -125,7 +126,10 @@ class AMCContractSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         if instance.product:
-            data["product"] = _resolve_amc_product_name(instance.product)
+            data["product"] = _resolve_amc_product_name(
+                instance.product,
+                prod_map=self.context.get("product_name_map"),
+            )
         return data
 
 

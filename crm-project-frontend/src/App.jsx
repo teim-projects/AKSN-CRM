@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -8,35 +8,47 @@ import {
 } from "react-router-dom";
 
 import Login from "./components/Login";
-import Dashboard from "./pages/Dashboard";
-import Register from "./components/Register";
-import ProfileSection from "./components/ProfileSection";
-import ForgotPassword from "./components/ForgotPassword";
-import ResetPasswordConfirm from "./components/ResetPasswordConfirm";
-import Sidebar from "./components/Sidebar";
-import Accounts from "./pages/Accounts";
-import Customer from "./pages/Customer";
-import Lead from "./pages/Lead";
-import Quotation from "./pages/Quotation";
-import Project from "./pages/Project";
-import AMC from "./pages/AMC";
-
-import ProductList from './components/products/ProductList';
-import ProductForm from './components/products/ProductForm';
-import CategoryList from './components/products/CategoryList';
-import FollowUp from "./components/lead/FollowUp";
-import TermsCategoriesList from "./components/terms_conditions/TermsCategoriesList";
-import TermsCategoryForm from "./components/terms_conditions/TermsCategoryForm";
-import TermsForm from "./components/terms_conditions/TermsForm";
-
-import RolesPage from "./pages/RolesPage";
-import NotificationsPage from "./pages/NotificationsPage";
-import TemplatesPage from "./pages/TemplatesPage";
-import TallyIntegrationPage from "./pages/TallyIntegrationPage";
-import BillingDetailsList from "./components/billing/BillingDetailsList";
-import BillingDetailsForm from "./components/billing/BillingDetailsForm";
-import AuditLogsPage from "./pages/AuditLogsPage";
 import { useUserRole } from "./hooks/useAuth";
+
+const Sidebar = lazy(() => import("./components/Sidebar"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Register = lazy(() => import("./components/Register"));
+const ProfileSection = lazy(() => import("./components/ProfileSection"));
+const ForgotPassword = lazy(() => import("./components/ForgotPassword"));
+const ResetPasswordConfirm = lazy(() => import("./components/ResetPasswordConfirm"));
+const Accounts = lazy(() => import("./pages/Accounts"));
+const Customer = lazy(() => import("./pages/Customer"));
+const Lead = lazy(() => import("./pages/Lead"));
+const Quotation = lazy(() => import("./pages/Quotation"));
+const Project = lazy(() => import("./pages/Project"));
+const AMC = lazy(() => import("./pages/AMC"));
+
+const ProductList = lazy(() => import('./components/products/ProductList'));
+const ProductForm = lazy(() => import('./components/products/ProductForm'));
+const CategoryList = lazy(() => import('./components/products/CategoryList'));
+const FollowUp = lazy(() => import("./components/lead/FollowUp"));
+const TermsCategoriesList = lazy(() => import("./components/terms_conditions/TermsCategoriesList"));
+const TermsCategoryForm = lazy(() => import("./components/terms_conditions/TermsCategoryForm"));
+const TermsForm = lazy(() => import("./components/terms_conditions/TermsForm"));
+
+const RolesPage = lazy(() => import("./pages/RolesPage"));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const TemplatesPage = lazy(() => import("./pages/TemplatesPage"));
+const TallyIntegrationPage = lazy(() => import("./pages/TallyIntegrationPage"));
+const BillingDetailsList = lazy(() => import("./components/billing/BillingDetailsList"));
+const BillingDetailsForm = lazy(() => import("./components/billing/BillingDetailsForm"));
+const AuditLogsPage = lazy(() => import("./pages/AuditLogsPage"));
+
+function PageLoader() {
+  return (
+    <div className="flex items-center justify-center min-h-[300px] w-full text-slate-500 font-sans text-sm">
+      <div className="flex items-center gap-2.5">
+        <span className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+        <span>Loading...</span>
+      </div>
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access");
@@ -355,15 +367,21 @@ function AppRoutes() {
   if (hideLayout) {
     return (
       <div className="min-h-screen w-screen flex items-center justify-center bg-slate-50 font-sans antialiased">
-        {renderRoutes()}
+        <Suspense fallback={<PageLoader />}>
+          {renderRoutes()}
+        </Suspense>
       </div>
     );
   }
 
   return (
-    <Sidebar>
-      {renderRoutes()}
-    </Sidebar>
+    <Suspense fallback={<PageLoader />}>
+      <Sidebar>
+        <Suspense fallback={<PageLoader />}>
+          {renderRoutes()}
+        </Suspense>
+      </Sidebar>
+    </Suspense>
   );
 }
 

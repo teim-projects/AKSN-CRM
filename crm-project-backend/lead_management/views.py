@@ -8,12 +8,19 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from .models import lead_management, LeadFAQ, LeadFollowUp, Customer, Project, LeadStatus
 from .serializers import LeadSerializer, LeadFollowUpSerializer, LeadFAQSerializer, CustomerSerializer, ProjectSerializer
-from django.db.models import Q, Case, When, Value, IntegerField
+from django.db.models import Q, Case, When, Value, IntegerField, Exists, OuterRef
 from django.utils import timezone
 from .filters import LeadFilter
 from rest_framework.decorators import action
 from django.db import transaction
 from api.permissions import is_admin_or_subadmin
+from api.cache_utils import (
+    get_product_name_map,
+    PUBLIC_METRICS_KEY,
+    safe_cache_get,
+    safe_cache_set,
+    safe_cache_delete,
+)
 from .services import auto_convert_lead_to_customer
 
 
@@ -24,14 +31,23 @@ class CustomerViewsets(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
     search_fields = [
-        'name', '=email', 'secondary_email', 'contact_number',
-        'poc_name', 'poc_contact_number', 'land_line_no',
-        'city', 'state', 'site_city', 'site_state', 'pin_code'
+        'customer_code', 'name', '=email', 'contact_number',
+        'contact_person', 'city', 'state', 'pin_code', 'gst_number'
     ]
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['product_name_map'] = get_product_name_map()
+        return context
 
     def get_queryset(self):
         user = self.request.user
-        queryset = Customer.objects.all().order_by('-created_at')
+        queryset = (
+            Customer.objects
+            .select_related('sales_executive', 'sales_executive__role', 'lead')
+            .annotate(has_project_flag=Exists(Project.objects.filter(customer=OuterRef('pk'))))
+            .order_by('-created_at')
+        )
         if not is_admin_or_subadmin(user):
             queryset = queryset.filter(
                 Q(sales_executive=user) |
@@ -204,12 +220,31 @@ class ProjectViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, OrderingFilter]
     filterset_fields = ['customer', 'project_executive', 'project_stage', 'priority']
-    search_fields = ['project_code', 'customer__company_name', 'customer__name', 'project_scope_requirements']
+    search_fields = ['project_code', 'customer__name', 'customer__customer_code', 'project_scope_requirements']
     ordering_fields = ['created_at', 'start_date', 'expected_to_go_live', 'project_value', 'priority']
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['product_name_map'] = get_product_name_map()
+        return context
 
     def get_queryset(self):
         user = self.request.user
-        queryset = Project.objects.all().order_by('-created_at')
+        queryset = (
+            Project.objects
+            .select_related(
+                'customer',
+                'customer__sales_executive',
+                'customer__sales_executive__role',
+                'customer__lead',
+                'project_executive',
+                'project_executive__role',
+                'created_by',
+                'created_by__role',
+            )
+            .prefetch_related('customer__projects')
+            .order_by('-created_at')
+        )
         if not is_admin_or_subadmin(user):
             queryset = queryset.filter(
                 Q(project_executive=user) |
@@ -302,14 +337,39 @@ class LeadViewSet(viewsets.ModelViewSet):
             lead.followups.all().update(status=lead.status)
 
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['product_name_map'] = get_product_name_map()
+        if getattr(self, 'action', None) in ('list', 'retrieve'):
+            from quotation.models import Quotation
+            phone_digits = set()
+            for mob in Quotation.objects.exclude(mobile_number__isnull=True).exclude(mobile_number="").values_list('mobile_number', flat=True):
+                digs = "".join(filter(str.isdigit, str(mob)))
+                if digs:
+                    phone_digits.add(digs)
+                    if len(digs) >= 10:
+                        phone_digits.add(digs[-10:])
+            context['quotation_phone_digits'] = phone_digits
+        return context
+
     def get_queryset(self):
         user = self.request.user
         today = timezone.localdate()
 
         queryset = (
             lead_management.objects
-            .select_related('assigned_executive', 'created_by', 'converted_to_customer')
-            .prefetch_related('followups')
+            .select_related(
+                'assigned_executive',
+                'assigned_executive__role',
+                'created_by',
+                'created_by__role',
+                'converted_to_customer',
+            )
+            .prefetch_related(
+                'followups',
+                'followups__faq_answers__faq',
+                'quotations',
+            )
             .annotate(
                 followup_priority=Case(
                     When(followup_date=today, then=Value(3)),
@@ -1031,11 +1091,16 @@ class LeadFollowUpViewSet(viewsets.ModelViewSet):
     serializer_class = LeadFollowUpSerializer
     permission_classes = [IsAuthenticated]
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['product_name_map'] = get_product_name_map()
+        return context
+
     def get_queryset(self):
         user = self.request.user
         qs = (
             LeadFollowUp.objects
-            .select_related("lead", "created_by")
+            .select_related("lead", "lead__assigned_executive", "created_by", "created_by__role")
             .prefetch_related("faq_answers__faq")
         )
         if not is_admin_or_subadmin(user):
@@ -1058,6 +1123,10 @@ class PublicMetricsView(APIView):
     authentication_classes = []
 
     def get(self, request):
+        cached = safe_cache_get(PUBLIC_METRICS_KEY)
+        if cached is not None:
+            return Response(cached, status=status.HTTP_200_OK)
+
         total_leads = lead_management.objects.count()
         total_customers = Customer.objects.count()
         total_projects = Project.objects.count()
@@ -1067,10 +1136,12 @@ class PublicMetricsView(APIView):
         else:
             conversion_rate = 0.0
 
-        return Response({
+        payload = {
             "total_leads": total_leads,
             "total_customers": total_customers,
             "total_projects": total_projects,
             "conversion_rate": f"{conversion_rate}%",
             "conversion_rate_value": conversion_rate,
-        }, status=status.HTTP_200_OK)
+        }
+        safe_cache_set(PUBLIC_METRICS_KEY, payload, timeout=60)
+        return Response(payload, status=status.HTTP_200_OK)

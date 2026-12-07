@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Base from "./Base";
 import { MdPerson, MdLock, MdCheck, MdShield, MdEmail, MdPhone } from "react-icons/md";
+import { fetchCurrentUser, clearAuthCache } from "../hooks/useAuth";
 
 export default function ProfileSection() {
   const navigate = useNavigate();
@@ -40,16 +41,8 @@ export default function ProfileSection() {
 
     setLoading(true);
     try {
-      // First try /auth/me/ or dj-rest-auth user
-      const res = await fetch(`${BASE_API}/auth/me/`, {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (res.ok) {
-        const data = await res.json();
+      const data = await fetchCurrentUser(BASE_API);
+      if (data) {
         setProfile({
           first_name: data.first_name || "",
           last_name: data.last_name || "",
@@ -59,6 +52,10 @@ export default function ProfileSection() {
           role_name: data.role?.name ? data.role.name.toUpperCase() : "ADMIN / SUPERUSER",
         });
       } else {
+        navigate("/login", { replace: true });
+      }
+    } catch (err) {
+      try {
         // Fallback to dj-rest-auth user
         const fallbackRes = await fetch(`${BASE_API}/auth/dj-rest-auth/user/`, {
           headers: {
@@ -80,9 +77,9 @@ export default function ProfileSection() {
         } else {
           navigate("/login", { replace: true });
         }
+      } catch (fallbackErr) {
+        console.error("Error fetching user profile:", fallbackErr);
       }
-    } catch (err) {
-      console.error("Error fetching user profile:", err);
     } finally {
       setLoading(false);
     }
@@ -121,6 +118,7 @@ export default function ProfileSection() {
 
       if (res.ok) {
         const updatedData = await res.json().catch(() => ({}));
+        clearAuthCache();
         setProfile((prev) => ({
           ...prev,
           email: updatedData.email || prev.email,

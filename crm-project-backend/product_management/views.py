@@ -11,6 +11,7 @@ import os
 import uuid
 from .models import Product, Category
 from .serializers import ProductSerializer, CategorySerializer
+from api.cache_utils import invalidate_product_cache
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.annotate(product_count=Count('products'))
@@ -40,6 +41,18 @@ class ProductViewSet(viewsets.ModelViewSet):
         if category_id:
             queryset = queryset.filter(category_id=category_id)
         return queryset
+
+    def perform_create(self, serializer):
+        serializer.save()
+        invalidate_product_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_product_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_product_cache()
 
 @api_view(['POST'])
 @authentication_classes([JWTAuthentication])

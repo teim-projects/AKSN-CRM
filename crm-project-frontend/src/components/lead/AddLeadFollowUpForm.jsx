@@ -381,7 +381,7 @@ export default function AddLeadFollowUpForm({
     const controller = new AbortController();
     setLoadingProducts(true);
 
-    fetch(PRODUCT_API_URL, {
+    fetch(`${PRODUCT_API_URL}?limit=100`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

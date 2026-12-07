@@ -7,6 +7,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
 from api.permissions import is_admin_or_subadmin
+from api.cache_utils import get_active_terms_maps, invalidate_terms_cache
 import logging
 from .serializers import (
     QuotationSerializer, QuotationCreateSerializer,
@@ -42,6 +43,15 @@ class TermCategoryViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+        invalidate_terms_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_terms_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_terms_cache()
 
 
 class TermsConditionsViewSet(viewsets.ModelViewSet):
@@ -60,6 +70,15 @@ class TermsConditionsViewSet(viewsets.ModelViewSet):
     
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+        invalidate_terms_cache()
+
+    def perform_update(self, serializer):
+        serializer.save()
+        invalidate_terms_cache()
+
+    def perform_destroy(self, instance):
+        instance.delete()
+        invalidate_terms_cache()
 
 
 # =====================================================
@@ -152,9 +171,20 @@ class QuotationViewSet(viewsets.ModelViewSet):
     ]
     filterset_fields = ['gst_type', 'quotation_for']
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['active_terms_maps'] = get_active_terms_maps()
+        return context
+
     def get_queryset(self):
         user = self.request.user
-        qs = Quotation.objects.all().select_related('lead', 'created_by').prefetch_related(
+        qs = Quotation.objects.all().select_related(
+            'lead',
+            'created_by',
+            'created_by__role',
+            'billing_detail',
+            'billing_detail__created_by',
+        ).prefetch_related(
             'versions',
             'versions__items'
         ).order_by('-created_at')

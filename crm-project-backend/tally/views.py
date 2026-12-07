@@ -3,7 +3,7 @@ import string
 from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.views import View
 from rest_framework import status
 from rest_framework.views import APIView
@@ -190,7 +190,7 @@ class TallyInvoiceListView(APIView):
 
     def get(self, request):
         integration = get_or_create_integration_for_user(request.user)
-        queryset = TallyInvoice.objects.filter(integration=integration)
+        queryset = TallyInvoice.objects.filter(integration=integration).annotate(items_count_annotated=Count('items'))
 
         # Filters
         search = request.query_params.get('search', '').strip()

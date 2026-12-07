@@ -1,0 +1,1 @@
+import{j as t}from"./react-vendor-DzKVtdYI.js";import{B as a}from"./Base-C1Bis-Bx.js";import{R as o}from"./RolePermissionManagement-v4lfO1DZ.js";import"./icons-vendor-CnX-_nzW.js";import"./ui-vendor-9pCpAgfS.js";function p(){return t.jsx(a,{title:"",children:t.jsx(o,{baseApi:"https://aksn-crm.tallyahilyanagar.com"})})}export{p as default};

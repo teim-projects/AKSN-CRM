@@ -5,6 +5,7 @@ import Select from "react-select";
 import { State, City } from "country-state-city";
 import { RxCross2 } from "react-icons/rx";
 import { MdDelete, MdArrowForward, MdArrowBack, MdCheckCircle, MdExpandMore, MdChevronRight } from "react-icons/md";
+import SearchableSelect from "../common/SearchableSelect";
 
 const BASE_API = import.meta.env.VITE_BASE_API_URL;
 
@@ -448,7 +449,7 @@ export default function AddQuotation({ id, leadData, onBack }) {
     }
     setLoadingProducts(true);
     try {
-      const res = await api.get(`product/products/`);
+      const res = await api.get(`product/products/?limit=100`);
       const products = Array.isArray(res.data) ? res.data : res.data?.results || [];
       availableProductsRef.current = products;
       setAvailableProducts(products);
@@ -1650,14 +1651,22 @@ export default function AddQuotation({ id, leadData, onBack }) {
                     </h4>
 
                     <div className="space-y-1">
-                      <Select
-                        options={productOptions}
+                      <SearchableSelect
+                        value=""
+                        initialOptions={productOptions}
+                        mapOption={(p) => ({
+                          value: p.id,
+                          label: `${p.name} - ₹${p.unit_price}`,
+                          raw: p,
+                        })}
+                        fetchUrl={`${BASE_API}/product/products/`}
+                        token={localStorage.getItem("access") || localStorage.getItem("access_token") || ""}
                         placeholder={loadingProducts ? "Loading products..." : "Search and select product..."}
-                        isLoading={loadingProducts}
                         isClearable
                         onChange={(selected) => {
-                          if (selected) {
-                            addProduct(selected.product);
+                          const prod = selected?.product || selected?.raw;
+                          if (prod) {
+                            addProduct(prod);
                           }
                         }}
                         styles={{

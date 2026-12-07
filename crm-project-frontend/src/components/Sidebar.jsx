@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -10,10 +10,11 @@ import {
   faTimes,
   faArrowLeft
 } from "@fortawesome/free-solid-svg-icons";
-import { useUserRole } from "../hooks/useAuth";
-import NotificationDrawer from "./NotificationDrawer";
-import ChatbotAssistant from "./chatbot/ChatbotAssistant";
+import { useUserRole, fetchCurrentUser, clearAuthCache } from "../hooks/useAuth";
 import { Sparkles } from "lucide-react";
+
+const NotificationDrawer = lazy(() => import("./NotificationDrawer"));
+const ChatbotAssistant = lazy(() => import("./chatbot/ChatbotAssistant"));
 
 // ✅ NEW: Terms & Conditions Icon
 function TermsIcon(props) {
@@ -117,7 +118,9 @@ const allSidebarItems = [
 export default function Sidebar({ children }) {
   const [isOpen, setIsOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [hasLoadedNotificationDrawer, setHasLoadedNotificationDrawer] = useState(false);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
+  const [hasLoadedChatbot, setHasLoadedChatbot] = useState(false);
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
   const [collapsedSections, setCollapsedSections] = useState({});
   const location = useLocation();
@@ -320,10 +323,16 @@ export default function Sidebar({ children }) {
           onMenuClick={() => setIsOpen((prev) => !prev)}
           pageTitle={getPageTitle()}
           isSidebarOpen={isOpen}
-          onNotificationClick={() => setIsNotificationOpen(true)}
+          onNotificationClick={() => {
+            setHasLoadedNotificationDrawer(true);
+            setIsNotificationOpen(true);
+          }}
           unreadCount={unreadNotifCount}
           modules={filteredItems}
-          onChatbotClick={() => setIsChatbotOpen((prev) => !prev)}
+          onChatbotClick={() => {
+            setHasLoadedChatbot(true);
+            setIsChatbotOpen((prev) => !prev);
+          }}
           isChatbotOpen={isChatbotOpen}
         />
 
@@ -332,18 +341,26 @@ export default function Sidebar({ children }) {
         </main>
       </div>
 
-      {/* NOTIFICATION DRAWER - SLIDES IN FROM RIGHT */}
-      <NotificationDrawer
-        isOpen={isNotificationOpen}
-        onClose={() => setIsNotificationOpen(false)}
-        onUnreadCountChange={setUnreadNotifCount}
-      />
+      {/* NOTIFICATION DRAWER - LAZY LOADED ON FIRST OPEN */}
+      {(hasLoadedNotificationDrawer || isNotificationOpen) && (
+        <Suspense fallback={null}>
+          <NotificationDrawer
+            isOpen={isNotificationOpen}
+            onClose={() => setIsNotificationOpen(false)}
+            onUnreadCountChange={setUnreadNotifCount}
+          />
+        </Suspense>
+      )}
 
-      {/* AI CHATBOT ASSISTANT - DRAGGABLE ANYWHERE */}
-      <ChatbotAssistant
-        isOpen={isChatbotOpen}
-        onClose={() => setIsChatbotOpen(false)}
-      />
+      {/* AI CHATBOT ASSISTANT - LAZY LOADED ON FIRST OPEN */}
+      {(hasLoadedChatbot || isChatbotOpen) && (
+        <Suspense fallback={null}>
+          <ChatbotAssistant
+            isOpen={isChatbotOpen}
+            onClose={() => setIsChatbotOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -370,10 +387,11 @@ const Navbar = ({
   const inputRef = useRef(null);
 
   const handleLogout = useCallback(() => {
-    window.dispatchEvent(new Event("authChange"));
-    setIsAuthenticated(false);
+    clearAuthCache();
     localStorage.removeItem("access");
     localStorage.removeItem("refresh");
+    window.dispatchEvent(new Event("authChange"));
+    setIsAuthenticated(false);
     navigate("/login", { replace: true });
   }, [navigate]);
 
@@ -382,11 +400,9 @@ const Navbar = ({
     if (!token) return setIsAuthenticated(false);
 
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_BASE_API_URL}/auth/dj-rest-auth/user/`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      res.ok ? setIsAuthenticated(true) : handleLogout();
+      const baseApi = import.meta.env.VITE_BASE_API_URL ?? "http://127.0.0.1:8000";
+      const user = await fetchCurrentUser(baseApi);
+      user ? setIsAuthenticated(true) : handleLogout();
     } catch {
       handleLogout();
     }

@@ -117,6 +117,11 @@ export default function AuditLogsPage() {
         throw new Error(`Failed to load audit logs (status: ${res.status})`);
       }
 
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error("Server returned HTML instead of JSON. Ensure /api/audit-logs/ is routed to the backend API (check Nginx proxy config).");
+      }
+
       const data = await res.json();
       const results = Array.isArray(data.results) ? data.results : [];
       setAllRows(results);
@@ -144,7 +149,7 @@ export default function AuditLogsPage() {
 
   // Real-time Server-Sent Events (SSE) Live Feed
   useEffect(() => {
-    if (!isLiveStreaming) {
+    if (!isLiveStreaming || !token) {
       if (eventSourceRef.current) {
         eventSourceRef.current.close();
         eventSourceRef.current = null;
@@ -152,12 +157,19 @@ export default function AuditLogsPage() {
       return;
     }
 
-    const streamUrl = `${BASE_API}/api/audit-logs/stream/?last_id=${latestLogIdRef.current}&token=${token}`;
+    const streamUrl = `${BASE_API}/api/audit-logs/stream/?last_id=${latestLogIdRef.current}&token=${encodeURIComponent(token)}`;
     const es = new EventSource(streamUrl);
     eventSourceRef.current = es;
 
     es.onopen = () => {
       setLivePulse(true);
+    };
+
+    es.onerror = () => {
+      // Prevent browser infinite rapid retries if endpoint returns non-SSE (e.g. text/html 404/SPA fallback)
+      if (es.readyState === EventSource.CLOSED) {
+        setLivePulse(false);
+      }
     };
 
     es.onmessage = (event) => {

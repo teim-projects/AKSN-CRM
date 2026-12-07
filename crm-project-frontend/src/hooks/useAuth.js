@@ -18,6 +18,74 @@ const SYSTEM_MODULE_KEYS = [
   "audit_logs",
 ];
 
+// Shared in-flight promise + short TTL cache so concurrent callers don't duplicate /auth/me/
+const AUTH_CACHE_TTL_MS = 15000;
+let cachedAuthKey = null;
+let cachedUserData = null;
+let cachedAt = 0;
+let inFlightPromise = null;
+let inFlightKey = null;
+
+export function clearAuthCache() {
+  cachedAuthKey = null;
+  cachedUserData = null;
+  cachedAt = 0;
+  inFlightPromise = null;
+  inFlightKey = null;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("authChange", clearAuthCache);
+}
+
+export function fetchCurrentUser(baseApi, { force = false } = {}) {
+  const token = localStorage.getItem("access") || localStorage.getItem("token");
+  if (!token) {
+    clearAuthCache();
+    return Promise.resolve(null);
+  }
+
+  const key = `${baseApi}::${token}`;
+  const now = Date.now();
+
+  if (!force && cachedAuthKey === key && cachedUserData && now - cachedAt < AUTH_CACHE_TTL_MS) {
+    return Promise.resolve(cachedUserData);
+  }
+
+  if (!force && inFlightPromise && inFlightKey === key) {
+    return inFlightPromise;
+  }
+
+  inFlightKey = key;
+  inFlightPromise = fetch(`${baseApi}/auth/me/`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then((res) => {
+      if (!res.ok) throw new Error("Unauthorized");
+      return res.json();
+    })
+    .then((data) => {
+      cachedAuthKey = key;
+      cachedUserData = data;
+      cachedAt = Date.now();
+      return data;
+    })
+    .catch((err) => {
+      if (cachedAuthKey === key) {
+        clearAuthCache();
+      }
+      throw err;
+    })
+    .finally(() => {
+      if (inFlightKey === key) {
+        inFlightPromise = null;
+        inFlightKey = null;
+      }
+    });
+
+  return inFlightPromise;
+}
+
 function getDefaultPermissionsForRole(roleName) {
   const norm = (roleName || "").toLowerCase();
   const matrix = {};
@@ -35,13 +103,23 @@ function getDefaultPermissionsForRole(roleName) {
 }
 
 export function useUserRole(baseApi) {
-  const [userInfo, setUserInfo] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const token = typeof window !== "undefined" ? (localStorage.getItem("access") || localStorage.getItem("token")) : null;
+  const cacheKey = token ? `${baseApi}::${token}` : null;
+  const hasFreshCache = Boolean(
+    cacheKey &&
+    cachedAuthKey === cacheKey &&
+    cachedUserData &&
+    Date.now() - cachedAt < AUTH_CACHE_TTL_MS
+  );
+
+  const [userInfo, setUserInfo] = useState(() => (hasFreshCache ? cachedUserData : null));
+  const [isLoading, setIsLoading] = useState(() => Boolean(token && !hasFreshCache));
   const [trigger, setTrigger] = useState(0);
 
   useEffect(() => {
     const handleAuthChange = () => {
-      setTrigger(prev => prev + 1);
+      clearAuthCache();
+      setTrigger((prev) => prev + 1);
     };
     window.addEventListener("authChange", handleAuthChange);
     return () => {
@@ -50,31 +128,30 @@ export function useUserRole(baseApi) {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("access") || localStorage.getItem("token");
-    if (!token) {
+    let active = true;
+    const currentToken = localStorage.getItem("access") || localStorage.getItem("token");
+    if (!currentToken) {
       setUserInfo(null);
       setIsLoading(false);
       return;
     }
 
-    setIsLoading(true);
-    fetch(`${baseApi}/auth/me/`, {
-      headers: { Authorization: `Bearer ${token}` }
-    })
-      .then(res => {
-        if (!res.ok) throw new Error("Unauthorized");
-        return res.json();
+    setIsLoading((prev) => (cachedAuthKey === `${baseApi}::${currentToken}` && cachedUserData && Date.now() - cachedAt < AUTH_CACHE_TTL_MS ? false : prev || true));
+    fetchCurrentUser(baseApi)
+      .then((data) => {
+        if (active) setUserInfo(data);
       })
-      .then(data => {
-        setUserInfo(data);
-      })
-      .catch(err => {
+      .catch((err) => {
         console.error("Failed to fetch user profile:", err);
-        setUserInfo(null);
+        if (active) setUserInfo(null);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       });
+
+    return () => {
+      active = false;
+    };
   }, [baseApi, trigger]);
 
   const userRole = userInfo?.role || (userInfo?.is_superuser ? { id: 1, name: "admin" } : null);

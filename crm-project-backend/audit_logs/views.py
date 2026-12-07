@@ -8,7 +8,9 @@ from django.db.models import Q, Count
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.renderers import BaseRenderer, JSONRenderer
 from rest_framework import status
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from .models import AuditLog
 from .serializers import AuditLogSerializer
@@ -129,19 +131,54 @@ class AuditLogStatsView(APIView):
         })
 
 
+class ServerSentEventRenderer(BaseRenderer):
+    """Allow DRF content negotiation for text/event-stream EventSource clients."""
+    media_type = 'text/event-stream'
+    format = 'event-stream'
+    charset = 'utf-8'
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        return data
+
+
+class QueryParamJWTAuthentication(JWTAuthentication):
+    """
+    Authenticate SSE EventSource connections using `?token=<jwt>` when no
+    Authorization header is provided (browser EventSource cannot set headers).
+    """
+    def authenticate(self, request):
+        header_auth = super().authenticate(request)
+        if header_auth is not None:
+            return header_auth
+
+        raw_token = request.query_params.get('token')
+        if not raw_token:
+            return None
+
+        validated_token = self.get_validated_token(raw_token)
+        return self.get_user(validated_token), validated_token
+
+
 class AuditLogStreamView(APIView):
     """
     Server-Sent Events (SSE) live streaming endpoint.
     Streams newly inserted audit logs to connected client in real-time.
     """
+    authentication_classes = [QueryParamJWTAuthentication]
     permission_classes = [IsAuthenticated]
+    renderer_classes = [ServerSentEventRenderer, JSONRenderer]
 
     def get(self, request):
-        last_id = request.GET.get('last_id')
+        raw_last_id = request.GET.get('last_id')
         try:
-            last_id = int(last_id) if last_id else (AuditLog.objects.order_by('-id').values_list('id', flat=True).first() or 0)
+            parsed_last_id = int(raw_last_id) if raw_last_id else 0
         except ValueError:
-            last_id = 0
+            parsed_last_id = 0
+
+        if parsed_last_id > 0:
+            last_id = parsed_last_id
+        else:
+            last_id = AuditLog.objects.order_by('-id').values_list('id', flat=True).first() or 0
 
         def event_stream():
             current_last_id = last_id

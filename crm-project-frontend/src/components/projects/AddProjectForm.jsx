@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import Select from "react-select";
 import { MdClose } from "react-icons/md";
 import { useUserRole } from "../../hooks/useAuth";
+import SearchableSelect from "../common/SearchableSelect";
 
 export default function AddProjectForm({
   open,
@@ -76,7 +77,7 @@ export default function AddProjectForm({
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
 
-    fetch(`${CUSTOMER_API_URL}?limit=1000`, { headers })
+    fetch(`${CUSTOMER_API_URL}?limit=100`, { headers })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         const list = Array.isArray(data.results) ? data.results : Array.isArray(data) ? data : [];
@@ -84,7 +85,7 @@ export default function AddProjectForm({
       })
       .catch(() => setCustomers([]));
 
-    fetch(`${PRODUCT_API_URL}?limit=1000`, { headers })
+    fetch(`${PRODUCT_API_URL}?limit=100`, { headers })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         const list = Array.isArray(data.results) ? data.results : Array.isArray(data) ? data : [];
@@ -319,21 +320,41 @@ export default function AddProjectForm({
               <label className="block text-xs font-semibold text-slate-600">
                 Customer <span className="text-rose-500">*</span>
               </label>
-              <select
+              <SearchableSelect
                 name="customer"
                 value={formData.customer}
-                onChange={handleChange}
-                disabled={!!initialCustomer}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white h-[38px]"
+                selectedOption={(() => {
+                  const custObj = initialCustomer || project?.customer_details;
+                  if (!custObj || !custObj.id) return null;
+                  return {
+                    value: custObj.id,
+                    label: `${custObj.company_name || custObj.name} (${custObj.customer_code || `#${custObj.id}`})`,
+                    raw: custObj,
+                  };
+                })()}
+                initialOptions={customers.map((c) => ({
+                  value: c.id,
+                  label: `${c.company_name || c.name} (${c.customer_code || `#${c.id}`})`,
+                  raw: c,
+                }))}
+                mapOption={(c) => ({
+                  value: c.id,
+                  label: `${c.company_name || c.name} (${c.customer_code || `#${c.id}`})`,
+                  raw: c,
+                })}
+                fetchUrl={CUSTOMER_API_URL}
+                token={token}
+                onChange={(opt) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    customer: opt ? opt.value : "",
+                  }))
+                }
+                isDisabled={!!initialCustomer}
+                isClearable={!initialCustomer}
+                placeholder="Search customer by name or code..."
                 required
-              >
-                <option value="">Select Customer</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.company_name || c.name} ({c.customer_code || `#${c.id}`})
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div className="space-y-1">

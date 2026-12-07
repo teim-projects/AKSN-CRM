@@ -9,10 +9,14 @@ export default function RecordViewer({
   const [productList, setProductList] = useState([]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !record) return;
+    const hasProductRef = Boolean(
+      record.product_purchased || record.product_interested || record.product || record.service_package
+    );
+    if (!hasProductRef) return;
     const baseApi = import.meta.env.VITE_BASE_API_URL ?? "http://127.0.0.1:8000";
     const token = localStorage.getItem("access") || localStorage.getItem("token") || "";
-    fetch(`${baseApi}/product/products/?limit=1000`, {
+    fetch(`${baseApi}/product/products/?limit=100`, {
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -24,7 +28,7 @@ export default function RecordViewer({
         setProductList(list);
       })
       .catch(() => setProductList([]));
-  }, [isOpen]);
+  }, [isOpen, record]);
 
   if (!isOpen || !record) return null;
 

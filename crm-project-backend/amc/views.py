@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.db.models import Q
 from api.permissions import is_admin_or_subadmin
+from api.cache_utils import get_product_name_map, AMC_CYCLE_SYNC_KEY, safe_cache_get, safe_cache_set
 from .models import AMCContract, AMCStatus, AMCCycle
 from .serializers import AMCContractSerializer
 
@@ -20,12 +21,52 @@ class AMCContractViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, OrderingFilter]
     filterset_fields = ['customer', 'project', 'support_coordinator', 'status', 'amc_type', 'payment_frequency']
-    search_fields = ['contract_id', 'customer__company_name', 'customer__name', 'product', 'project__project_code']
+    search_fields = ['contract_id', 'customer__name', 'customer__customer_code', 'product', 'project__project_code']
     ordering_fields = ['created_at', 'start_date', 'end_date', 'annual_value', 'status']
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context['product_name_map'] = get_product_name_map()
+        return context
+
+    def _sync_due_cycles_cached(self, qs):
+        today_str = timezone.now().date().isoformat()
+        if safe_cache_get(AMC_CYCLE_SYNC_KEY) == today_str:
+            return
+        for amc in qs[:50]:
+            amc.sync_active_cycle_data()
+        safe_cache_set(AMC_CYCLE_SYNC_KEY, today_str, timeout=300)
 
     def get_queryset(self):
         user = self.request.user
-        qs = AMCContract.objects.all().order_by('-updated_at', '-created_at')
+        qs = (
+            AMCContract.objects
+            .select_related(
+                'customer',
+                'customer__sales_executive',
+                'customer__sales_executive__role',
+                'customer__lead',
+                'project',
+                'project__customer',
+                'project__customer__sales_executive',
+                'project__project_executive',
+                'project__project_executive__role',
+                'project__created_by',
+                'project__created_by__role',
+                'support_coordinator',
+                'support_coordinator__role',
+                'created_by',
+                'created_by__role',
+            )
+            .prefetch_related(
+                'cycles',
+                'cycles__created_by',
+                'cycles__created_by__role',
+                'customer__projects',
+                'project__customer__projects',
+            )
+            .order_by('-updated_at', '-created_at')
+        )
         if not is_admin_or_subadmin(user):
             qs = qs.filter(
                 Q(support_coordinator=user) |
@@ -34,9 +75,8 @@ class AMCContractViewSet(viewsets.ModelViewSet):
                 Q(customer__lead__assigned_executive=user) |
                 Q(customer__lead__created_by=user)
             )
-        # Synchronize cycle dates and active statuses for fetched contracts
-        for amc in qs[:50]:
-            amc.sync_active_cycle_data()
+        if self.action == 'list':
+            self._sync_due_cycles_cached(qs)
         return qs
 
     def perform_create(self, serializer):

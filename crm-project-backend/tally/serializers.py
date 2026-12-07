@@ -16,7 +16,7 @@ class TallyInvoiceItemSerializer(serializers.ModelSerializer):
 
 
 class TallyInvoiceListSerializer(serializers.ModelSerializer):
-    items_count = serializers.IntegerField(source='items.count', read_only=True)
+    items_count = serializers.SerializerMethodField()
 
     class Meta:
         model = TallyInvoice
@@ -26,6 +26,10 @@ class TallyInvoiceListSerializer(serializers.ModelSerializer):
             'total_tax', 'total_amount', 'currency',
             'sync_status', 'created_at', 'items_count'
         ]
+
+    def get_items_count(self, obj):
+        annotated = getattr(obj, 'items_count_annotated', None)
+        return annotated if annotated is not None else obj.items.count()
 
 
 class TallyInvoiceDetailSerializer(serializers.ModelSerializer):
