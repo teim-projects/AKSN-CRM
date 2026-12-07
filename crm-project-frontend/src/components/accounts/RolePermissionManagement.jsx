@@ -4,7 +4,7 @@ import AddRoleForm from "./AddRoleForm";
 import { MdCheck, MdAdd } from "react-icons/md";
 
 // Default System Modules Definition
-export const SYSTEM_MODULES = [
+export const SYSTEM_MODULES = [{ key: "ai_analytics", name: "AI Analytics", description: "View lead conversion, customer value indicators, and retention insights" },
   {
     key: "dashboard",
     name: "Dashboard & Telemetry",
@@ -173,7 +173,9 @@ export default function RolePermissionManagement({ baseApi }) {
 
     // 1. Load from DB role object if permissions exist
     if (selectedRole.permissions && typeof selectedRole.permissions === 'object' && Object.keys(selectedRole.permissions).length > 0) {
-      setMatrix(selectedRole.permissions);
+      const defaults = getDefaultPermissionsForRole(selectedRole.name);
+      setMatrix({ ...defaults, ...selectedRole.permissions,
+        ai_analytics: selectedRole.permissions.ai_analytics || defaults.ai_analytics });
       return;
     }
 
@@ -182,7 +184,9 @@ export default function RolePermissionManagement({ baseApi }) {
     const saved = localStorage.getItem(storageKey);
     if (saved) {
       try {
-        setMatrix(JSON.parse(saved));
+        const defaults = getDefaultPermissionsForRole(selectedRole.name);
+        setMatrix({ ...defaults, ...JSON.parse(saved),
+          ai_analytics: JSON.parse(saved).ai_analytics || defaults.ai_analytics });
         return;
       } catch (e) {
         console.error("Error parsing saved role permissions:", e);
@@ -249,7 +253,6 @@ export default function RolePermissionManagement({ baseApi }) {
     setSaving(true);
 
     const storageKey = `crm_role_permissions_${selectedRole.name.toLowerCase()}`;
-    localStorage.setItem(storageKey, JSON.stringify(matrix));
 
     try {
       if (selectedRole.id) {
@@ -262,16 +265,17 @@ export default function RolePermissionManagement({ baseApi }) {
           body: JSON.stringify({ permissions: matrix }),
         });
 
-        if (res.ok) {
-          const updatedRole = await res.json().catch(() => null);
-          if (updatedRole) {
-            setRoles((prev) =>
-              prev.map((r) => (r.id === updatedRole.id ? updatedRole : r))
-            );
-            setSelectedRole(updatedRole);
-          }
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.detail || `Save failed (${res.status})`);
+        }
+        const updatedRole = await res.json().catch(() => null);
+        if (updatedRole) {
+          setRoles((prev) => prev.map((r) => (r.id === updatedRole.id ? updatedRole : r)));
+          setSelectedRole(updatedRole);
         }
       }
+      localStorage.setItem(storageKey, JSON.stringify(matrix));
 
       // Notify application of auth/permissions change
       window.dispatchEvent(new Event("authChange"));
@@ -296,11 +300,9 @@ export default function RolePermissionManagement({ baseApi }) {
     } catch (err) {
       console.error("Failed to save permissions to DB:", err);
       Swal.fire({
-        icon: "success",
-        title: "Permissions Saved",
-        text: `Access permissions for ${selectedRole.name} updated.`,
-        timer: 1500,
-        showConfirmButton: false,
+        icon: "error",
+        title: "Could not save permissions",
+        text: err.message || "Please try again.",
       });
     } finally {
       setSaving(false);

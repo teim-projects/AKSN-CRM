@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     'chatbot',
     'tally',
     'audit_logs',
+    'ai_analytics',
 ] 
 
 SITE_ID = 1
@@ -182,7 +183,7 @@ DATABASES = {
         "ENGINE": "django.db.backends.mysql",
         "NAME": os.getenv("DB_NAME", "aksn_db"),
         "USER": os.getenv("DB_USER", "root"),
-        "PASSWORD": os.getenv("DB_PASSWORD", ""),
+        "PASSWORD": os.getenv("DB_PASSWORD", "shravani"),
         "HOST": os.getenv("DB_HOST", "localhost"),
         "PORT": os.getenv("DB_PORT", "3306"),
     }

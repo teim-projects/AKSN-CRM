@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 
 const SYSTEM_MODULE_KEYS = [
-  "dashboard",
+  "dashboard","ai_analytics",
   "leads",
   "followups",
   "quotations",

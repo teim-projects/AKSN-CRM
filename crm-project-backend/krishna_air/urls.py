@@ -57,6 +57,7 @@ urlpatterns = [
     path('tally/', include('tally.urls')),
     path('api/tally/', include('tally.urls')),
     path('api/audit-logs/', include('audit_logs.urls')),
+    path('api/ai-analytics/', include('ai_analytics.urls')),
     path('audit-logs/', include('audit_logs.urls')),
 ]  # Reloaded for Tally connector download route
 

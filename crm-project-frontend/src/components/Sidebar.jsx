@@ -88,6 +88,7 @@ function AuditLogsIcon(props) {
 
 const allSidebarItems = [
   { key: "home", label: "Dashboard", icon: HomeIcon, path: "/dashboard", section: "OVERVIEW" },
+  { key: "ai_analytics", label: "AI Analytics", icon: Sparkles, path: "/ai-analytics", section: "OVERVIEW" },
 
   // SALES (Pre-Sales & Deal Pipeline)
   { key: "leads", label: "Lead Management", icon: TargetIcon, path: "/leads", section: "SALES" },
