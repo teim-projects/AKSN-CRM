@@ -21,6 +21,7 @@ AUDITED_APP_LABELS = {
     'api',
     'tally',
     'chatbot',
+    'AI_feedback',
 }
 
 # Exclude sensitive fields from diff/snapshot

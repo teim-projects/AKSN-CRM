@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     'chatbot',
     'tally',
     'audit_logs',
+    'AI_feedback',
 ] 
 
 SITE_ID = 1

@@ -14,6 +14,7 @@ const SYSTEM_MODULE_KEYS = [
   "roles",
   "templates",
   "tally",
+  "feedback",
   "billing",
   "audit_logs",
 ];

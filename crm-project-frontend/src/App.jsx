@@ -38,6 +38,7 @@ const TallyIntegrationPage = lazy(() => import("./pages/TallyIntegrationPage"));
 const BillingDetailsList = lazy(() => import("./components/billing/BillingDetailsList"));
 const BillingDetailsForm = lazy(() => import("./components/billing/BillingDetailsForm"));
 const AuditLogsPage = lazy(() => import("./pages/AuditLogsPage"));
+const Feedback = lazy(() => import("./pages/Feedback"));
 
 function PageLoader() {
   return (
@@ -332,6 +333,32 @@ function AppRoutes() {
       <Route
         path="/tally"
         element={<Navigate to="/tally-integration" replace />}
+      />
+
+      {/* Customer Feedback Routes */}
+      <Route
+        path="/feedback"
+        element={
+          <ModuleProtectedRoute module="feedback">
+            <Feedback />
+          </ModuleProtectedRoute>
+        }
+      />
+      <Route
+        path="/feedback/add"
+        element={
+          <ModuleProtectedRoute module="feedback" action="create">
+            <Feedback initialModalMode="add" />
+          </ModuleProtectedRoute>
+        }
+      />
+      <Route
+        path="/feedback/edit/:id"
+        element={
+          <ModuleProtectedRoute module="feedback" action="edit">
+            <Feedback initialModalMode="edit" />
+          </ModuleProtectedRoute>
+        }
       />
 
       {/* Billing Details Master Routes */}

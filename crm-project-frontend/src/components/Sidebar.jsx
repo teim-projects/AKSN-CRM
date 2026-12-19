@@ -16,6 +16,15 @@ import { Sparkles } from "lucide-react";
 const NotificationDrawer = lazy(() => import("./NotificationDrawer"));
 const ChatbotAssistant = lazy(() => import("./chatbot/ChatbotAssistant"));
 
+// Feedback Icon
+function FeedbackIcon(props) {
+  return (
+    <svg {...props} viewBox="0 0 24 24" fill="none">
+      <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 // ✅ NEW: Terms & Conditions Icon
 function TermsIcon(props) {
   return <svg {...props} viewBox="0 0 24 24" fill="none">
@@ -108,6 +117,7 @@ const allSidebarItems = [
 
   // INTEGRATIONS (External Systems & Accounting)
   { key: "tally", label: "Tally Integration", icon: TallyIcon, path: "/tally-integration", section: "INTEGRATIONS" },
+  { key: "feedback", label: "Feedback", icon: FeedbackIcon, path: "/feedback", section: "INTEGRATIONS" },
 
   // ADMINISTRATION (System & Role Management)
   { key: "accounts", label: "Accounts", icon: BuildingIcon, path: "/accounts", section: "ADMINISTRATION" },
@@ -217,6 +227,7 @@ export default function Sidebar({ children }) {
       terms: "terms",
       templates: "templates",
       tally: "tally",
+      feedback: "feedback",
       accounts: "accounts",
       roles: "roles",
       billing: "billing",
@@ -233,6 +244,9 @@ export default function Sidebar({ children }) {
     if (currentPath.startsWith("/categories")) return "Category Master";
     if (currentPath.startsWith("/billing-details")) return "Billing Details Master";
     if (currentPath.startsWith("/audit-logs")) return "Audit & Security Logs";
+    if (currentPath.startsWith("/feedback/add")) return "Add Customer Feedback";
+    if (currentPath.startsWith("/feedback/edit")) return "Edit Customer Feedback";
+    if (currentPath.startsWith("/feedback")) return "Customer Feedback";
     const currentItem = allSidebarItems.find(item => isActive(item.path, currentPath));
     return currentItem ? currentItem.label : "Executive Dashboard";
   };

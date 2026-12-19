@@ -70,6 +70,11 @@ export const SYSTEM_MODULES = [
     name: "Audit & Security Logs",
     description: "Real-time activity audit, direct database change tracking, and security alert telemetry",
   },
+  {
+    key: "feedback",
+    name: "Customer Feedback",
+    description: "Collect and review structured customer satisfaction, issue resolution, and renewal signals",
+  },
 ];
 
 // Helper to get default permissions for a role name
